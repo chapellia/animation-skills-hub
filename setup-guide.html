@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setup Guide — Animation Skills Hub</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --bg:      #07080f;
+  --bg2:     #0d0f1c;
+  --bg3:     #13152a;
+  --surface: #181a30;
+  --border:  rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.14);
+  --text:    #eeeeff;
+  --muted:   rgba(238,238,255,0.45);
+  --dim:     rgba(238,238,255,0.2);
+  --m1: #4ade80; /* GitHub Pages */
+  --m2: #60a5fa; /* Claude Project */
+  --m3: #f472b6; /* API */
+  --m4: #fb923c; /* Netlify/Vercel */
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Instrument Sans', sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ══ GRID BG ══ */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ══ NAV ══ */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(7,8,15,.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 52px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-brand {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 800;
+  color: var(--text);
+}
+.nav-brand span { color: #4ade80; }
+.nav-steps {
+  display: flex; gap: 4px;
+}
+.nav-step {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .2s;
+  text-decoration: none;
+}
+.nav-step:hover { border-color: var(--border2); color: var(--text); }
+.nav-step.m1 { border-color: var(--m1); color: var(--m1); }
+.nav-step.m2 { border-color: var(--m2); color: var(--m2); }
+.nav-step.m3 { border-color: var(--m3); color: var(--m3); }
+.nav-step.m4 { border-color: var(--m4); color: var(--m4); }
+
+/* ══ HERO ══ */
+.hero {
+  position: relative; z-index: 1;
+  padding: 4rem 2rem 3rem;
+  text-align: center;
+  max-width: 700px; margin: 0 auto;
+}
+.hero-badge {
+  display: inline-block;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #4ade80;
+  border: 1px solid rgba(74,222,128,.3);
+  padding: 4px 14px; border-radius: 20px;
+  margin-bottom: 1.25rem;
+  animation: fadeUp .6s ease both;
+}
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 6vw, 56px);
+  font-weight: 800; line-height: 1.05;
+  color: var(--text);
+  animation: fadeUp .6s .1s ease both;
+}
+.hero-title .hl { color: #4ade80; }
+.hero-sub {
+  margin-top: 1rem;
+  font-size: 14px; color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  animation: fadeUp .6s .2s ease both;
+}
+.hero-methods {
+  display: flex; gap: 8px; justify-content: center;
+  flex-wrap: wrap; margin-top: 1.5rem;
+  animation: fadeUp .6s .3s ease both;
+}
+.method-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 8px;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  border: 1px solid; cursor: pointer;
+  transition: all .2s; text-decoration: none;
+}
+.method-chip:hover { transform: translateY(-2px); }
+.mc1 { border-color: rgba(74,222,128,.3); color: var(--m1); background: rgba(74,222,128,.06); }
+.mc2 { border-color: rgba(96,165,250,.3); color: var(--m2); background: rgba(96,165,250,.06); }
+.mc3 { border-color: rgba(244,114,182,.3); color: var(--m3); background: rgba(244,114,182,.06); }
+.mc4 { border-color: rgba(251,146,60,.3);  color: var(--m4); background: rgba(251,146,60,.06); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══ CONTENT ══ */
+.content { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 2rem 6rem; }
+
+/* ══ METHOD SECTION ══ */
+.method-section {
+  margin-bottom: 4rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--bg2);
+}
+
+.method-header {
+  padding: 1.75rem 2rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: start;
+}
+.method-num-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.method-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px; font-weight: 800; line-height: 1;
+}
+.method-difficulty {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: .08em;
+  padding: 2px 7px; border-radius: 4px;
+  text-transform: uppercase;
+}
+.diff-easy   { background: rgba(74,222,128,.12); color: var(--m1); }
+.diff-medium { background: rgba(251,146,60,.12);  color: var(--m4); }
+.diff-hard   { background: rgba(244,114,182,.12); color: var(--m3); }
+
+.method-title-area {}
+.method-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px; font-weight: 800; line-height: 1.1;
+  color: var(--text); margin-bottom: 4px;
+}
+.method-desc {
+  font-size: 13px; color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+
+.method-tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.mtag {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  padding: 3px 9px; border-radius: 4px; border: 1px solid;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+
+/* ══ STEPS ══ */
+.steps-wrap { padding: 1.75rem 2rem; display: flex; flex-direction: column; gap: 0; }
+
+.step {
+  display: flex; gap: 1.25rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--border);
+  animation: none;
+}
+.step:last-child { border-bottom: none; }
+
+.step-left {
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+  flex-shrink: 0; width: 32px;
+}
+.step-circle {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500;
+  flex-shrink: 0;
+}
+.step-line {
+  width: 1px; flex: 1; min-height: 16px;
+  margin-top: 4px;
+  background: var(--border);
+}
+.step:last-child .step-line { display: none; }
+
+.step-right { flex: 1; padding-top: 4px; }
+.step-title {
+  font-size: 14px; font-weight: 600; color: var(--text);
+  margin-bottom: 6px;
+}
+.step-body {
+  font-size: 13px; color: var(--muted); line-height: 1.6;
+  margin-bottom: .75rem;
+}
+
+/* ══ CODE BLOCKS ══ */
+.code-wrap {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden;
+  margin: .75rem 0;
+}
+.code-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .5rem .9rem;
+  background: rgba(255,255,255,.025);
+  border-bottom: 1px solid var(--border);
+}
+.code-dots { display: flex; gap: 5px; }
+.cd { width: 9px; height: 9px; border-radius: 50%; }
+.cd1 { background: #ff5f57; } .cd2 { background: #febc2e; } .cd3 { background: #28c840; }
+.code-label {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  color: var(--dim); letter-spacing: .06em;
+}
+.copy-btn {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  padding: 2px 8px; border-radius: 4px;
+  border: 1px solid var(--border); background: none;
+  color: var(--muted); cursor: pointer; transition: all .15s;
+  letter-spacing: .05em;
+}
+.copy-btn:hover { border-color: var(--border2); color: var(--text); }
+.copy-btn.copied { border-color: #4ade80; color: #4ade80; }
+pre.code-body {
+  padding: 1rem 1.1rem;
+  font-family: 'DM Mono', monospace; font-size: 11.5px;
+  line-height: 1.85; overflow-x: auto; white-space: pre;
+  color: #8ba4c0;
+}
+.ck { color: #c792ea; } .cs { color: #c3e88d; }
+.cn { color: #f78c6c; } .cc { color: #546e7a; font-style: italic; }
+.cp { color: #89ddff; } .cf { color: #82aaff; }
+
+/* ══ INFO CARDS ══ */
+.info-row { display: flex; gap: 8px; flex-wrap: wrap; margin: .75rem 0; }
+.info-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px; padding: .6rem .9rem;
+  display: flex; align-items: flex-start; gap: 8px;
+  flex: 1; min-width: 180px;
+}
+.ic-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.ic-text { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; line-height: 1.5; }
+.ic-text strong { font-weight: 500; }
+
+/* ══ IMAGE MOCKUP ══ */
+.mockup {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden;
+  margin: .75rem 0;
+}
+.mockup-bar {
+  background: var(--surface);
+  padding: .5rem .9rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: .75rem;
+}
+.mockup-dots { display: flex; gap: 5px; }
+.mockup-url {
+  flex: 1; background: var(--bg); border-radius: 4px;
+  padding: 3px 10px; font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--muted);
+}
+.mockup-body {
+  padding: 1.25rem 1.5rem;
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  color: var(--muted); line-height: 1.7;
+}
+.mockup-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: .5rem 0; border-bottom: 1px solid var(--border);
+}
+.mockup-row:last-child { border-bottom: none; }
+.mockup-icon { font-size: 18px; width: 24px; text-align: center; }
+.mockup-path { color: var(--text); font-weight: 500; }
+.mockup-size { margin-left: auto; opacity: .4; }
+
+/* ══ ALERT BOXES ══ */
+.alert {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: .85rem 1.1rem; border-radius: 8px;
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  line-height: 1.55; margin: .75rem 0;
+}
+.alert-icon { font-size: 16px; flex-shrink: 0; }
+.alert.tip  { background: rgba(96,165,250,.07);  border: 1px solid rgba(96,165,250,.2);  color: #93c5fd; }
+.alert.warn { background: rgba(251,191,36,.07);  border: 1px solid rgba(251,191,36,.2);  color: #fcd34d; }
+.alert.good { background: rgba(74,222,128,.07);  border: 1px solid rgba(74,222,128,.2);  color: #86efac; }
+.alert strong { font-weight: 500; color: inherit; }
+
+/* ══ PROMPT BLOCK ══ */
+.prompt-block {
+  background: var(--bg3);
+  border: 1px solid rgba(96,165,250,.2);
+  border-radius: 10px; overflow: hidden;
+  margin: .75rem 0;
+}
+.prompt-header {
+  background: rgba(96,165,250,.06);
+  border-bottom: 1px solid rgba(96,165,250,.15);
+  padding: .5rem 1rem;
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  color: var(--m2); letter-spacing: .08em;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.prompt-body {
+  padding: 1.1rem 1.25rem;
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  color: #a8c4e0; line-height: 1.8; white-space: pre-wrap;
+}
+.prompt-highlight { color: #7dd3fc; font-weight: 500; }
+
+/* ══ CHECKLIST ══ */
+.checklist { margin: .75rem 0; display: flex; flex-direction: column; gap: 6px; }
+.check-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  font-size: 12px; font-family: 'DM Mono', monospace;
+  color: var(--muted);
+}
+.check-icon { flex-shrink: 0; font-size: 13px; margin-top: 1px; }
+.check-item.done  .check-icon { color: #4ade80; }
+.check-item.info  .check-icon { color: #60a5fa; }
+.check-item.warn  .check-icon { color: #fb923c; }
+
+/* ══ DIVIDER ══ */
+.method-divider {
+  text-align: center; font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--dim); margin: 2rem 0;
+  display: flex; align-items: center; gap: 12px;
+}
+.method-divider::before, .method-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* ══ SUMMARY TABLE ══ */
+.summary-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.summary-table th {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--dim); padding: .5rem .75rem;
+  background: var(--bg3); border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.summary-table td {
+  padding: .65rem .75rem; font-size: 12px;
+  font-family: 'DM Mono', monospace; color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.summary-table tr:last-child td { border-bottom: none; }
+.summary-table tr:hover td { background: rgba(255,255,255,.02); }
+.td-method { font-weight: 500; }
+
+/* ══ FOOTER ══ */
+.footer {
+  position: relative; z-index: 1;
+  text-align: center; padding: 2.5rem;
+  border-top: 1px solid var(--border);
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  color: var(--dim);
+}
+
+/* ══ RESPONSIVE ══ */
+@media (max-width: 640px) {
+  .method-header { grid-template-columns: 1fr; }
+  .method-tags { display: none; }
+  .content { padding: 0 1rem 4rem; }
+  .steps-wrap { padding: 1.25rem 1rem; }
+  .nav-steps { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">SETUP <span>GUIDE</span></div>
+  <div class="nav-steps">
+    <a class="nav-step m1" href="#method1">1</a>
+    <a class="nav-step m2" href="#method2">2</a>
+    <a class="nav-step m3" href="#method3">3</a>
+    <a class="nav-step m4" href="#method4">4</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">// panduan setup lengkap</div>
+  <h1 class="hero-title">4 Cara Pasang<br><span class="hl">Animation Skills</span></h1>
+  <p class="hero-sub">dari yang paling mudah sampai paling powerful — pilih sesuai kebutuhan</p>
+  <div class="hero-methods">
+    <a class="method-chip mc1" href="#method1">① GitHub Pages</a>
+    <a class="method-chip mc2" href="#method2">② Claude Project</a>
+    <a class="method-chip mc3" href="#method3">③ Claude API</a>
+    <a class="method-chip mc4" href="#method4">④ Vercel / Netlify</a>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- ════════════════════════════════
+       METHOD 1 — GITHUB PAGES
+  ════════════════════════════════ -->
+  <div class="method-section" id="method1">
+    <div class="method-header">
+      <div class="method-num-wrap">
+        <div class="method-num" style="color:var(--m1)">01</div>
+        <div class="method-difficulty diff-easy">Easy</div>
+      </div>
+      <div class="method-title-area">
+        <div class="method-title">GitHub Pages</div>
+        <div class="method-desc">host gratis · custom domain · selalu online · sharable URL</div>
+      </div>
+      <div class="method-tags">
+        <span class="mtag" style="border-color:rgba(74,222,128,.3);color:var(--m1)">Free</span>
+        <span class="mtag" style="border-color:rgba(74,222,128,.2);color:var(--m1)">Git</span>
+        <span class="mtag" style="border-color:rgba(74,222,128,.15);color:var(--m1)">HTTPS</span>
+      </div>
+    </div>
+
+    <div class="steps-wrap">
+
+      <!-- STEP 1 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m1);color:var(--m1)">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Buat akun GitHub & install Git</div>
+          <div class="step-body">Buka <strong>github.com</strong> → Sign Up → verifikasi email. Lalu install Git di komputer kamu.</div>
+          <div class="info-row">
+            <div class="info-card">
+              <span class="ic-icon">🌐</span>
+              <span class="ic-text"><strong>github.com/signup</strong> — buat akun gratis</span>
+            </div>
+            <div class="info-card">
+              <span class="ic-icon">⬇️</span>
+              <span class="ic-text"><strong>git-scm.com/downloads</strong> — install Git</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m1);color:var(--m1)">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Buat repository baru</div>
+          <div class="step-body">Di GitHub, klik tombol <strong>+</strong> → <strong>New repository</strong>. Isi nama, set ke Public, centang "Add README".</div>
+          <div class="mockup">
+            <div class="mockup-bar">
+              <div class="mockup-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <div class="mockup-url">github.com/new</div>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-row"><span class="mockup-icon">📝</span><span>Repository name: <span class="mockup-path">animation-skills-hub</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">🌍</span><span>Visibility: <span class="mockup-path">Public</span> ← wajib untuk Pages gratis</span></div>
+              <div class="mockup-row"><span class="mockup-icon">✅</span><span>☑ Add a README file</span></div>
+              <div class="mockup-row"><span class="mockup-icon">🟢</span><span>Klik: <span class="mockup-path">Create repository</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m1);color:var(--m1)">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Upload file HTML via terminal</div>
+          <div class="step-body">Clone repo, copy file HTML, lalu push ke GitHub.</div>
+          <div class="code-wrap">
+            <div class="code-top">
+              <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <span class="code-label">terminal / bash</span>
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+            </div>
+            <pre class="code-body"><span class="cc"># 1. Clone repo kamu (ganti USERNAME)</span>
+git clone https://github.com/USERNAME/animation-skills-hub.git
+<span class="ck">cd</span> animation-skills-hub
+
+<span class="cc"># 2. Copy semua file HTML ke folder ini</span>
+<span class="cc"># (dari folder Downloads atau tempat kamu simpan)</span>
+cp ~/Downloads/animation-skills-hub.html ./index.html
+cp ~/Downloads/threejs-3d-animation.html ./
+cp ~/Downloads/css-animations-hyperframes.html ./
+cp ~/Downloads/flutter-animations.html ./
+cp ~/Downloads/animation-designer.html ./
+cp ~/Downloads/ui-animation.html ./
+
+<span class="cc"># 3. Push ke GitHub</span>
+git add .
+git commit -m <span class="cs">"add: animation skills hub"</span>
+git push origin main</pre>
+          </div>
+          <div class="alert tip">
+            <span class="alert-icon">💡</span>
+            <span>File <strong>animation-skills-hub.html</strong> rename jadi <strong>index.html</strong> agar langsung muncul di root URL tanpa path tambahan.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m1);color:var(--m1)">4</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Aktifkan GitHub Pages</div>
+          <div class="step-body">Di repository → <strong>Settings</strong> → <strong>Pages</strong> → Source: <strong>Deploy from a branch</strong> → Branch: <strong>main</strong> → <strong>/ (root)</strong> → Save.</div>
+          <div class="mockup">
+            <div class="mockup-bar">
+              <div class="mockup-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <div class="mockup-url">github.com/USERNAME/animation-skills-hub/settings/pages</div>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-row"><span class="mockup-icon">⚙️</span><span>Source: <span class="mockup-path">Deploy from a branch</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">🌿</span><span>Branch: <span class="mockup-path">main</span> / (root)</span></div>
+              <div class="mockup-row"><span class="mockup-icon">💾</span><span>Klik: <span class="mockup-path">Save</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">⏳</span><span>Tunggu ~2 menit, lalu live di:</span></div>
+              <div class="mockup-row"><span class="mockup-icon">🚀</span><span class="mockup-path">USERNAME.github.io/animation-skills-hub</span></div>
+            </div>
+          </div>
+          <div class="alert good">
+            <span class="alert-icon">✅</span>
+            <span>Setelah live, share URL ini ke siapa saja. Skill langsung bisa diakses dari browser manapun — <strong>gratis selamanya</strong>.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m1);color:var(--m1)">5</div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Struktur file yang benar</div>
+          <div class="mockup">
+            <div class="mockup-bar">
+              <div class="mockup-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <div class="mockup-url">animation-skills-hub/ (root)</div>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-row"><span class="mockup-icon">📁</span><span class="mockup-path">animation-skills-hub/</span></div>
+              <div class="mockup-row"><span class="mockup-icon">📄</span><span class="mockup-path">├── index.html</span><span class="mockup-size">← hub utama</span></div>
+              <div class="mockup-row"><span class="mockup-icon">📄</span><span class="mockup-path">├── threejs-3d-animation.html</span><span class="mockup-size">skill 1</span></div>
+              <div class="mockup-row"><span class="mockup-icon">📄</span><span class="mockup-path">├── css-animations-hyperframes.html</span><span class="mockup-size">skill 2</span></div>
+              <div class="mockup-row"><span class="mockup-icon">📄</span><span class="mockup-path">├── flutter-animations.html</span><span class="mockup-size">skill 3</span></div>
+              <div class="mockup-row"><span class="mockup-icon">📄</span><span class="mockup-path">├── animation-designer.html</span><span class="mockup-size">skill 4</span></div>
+              <div class="mockup-row"><span class="mockup-icon">📄</span><span class="mockup-path">├── ui-animation.html</span><span class="mockup-size">skill 5</span></div>
+              <div class="mockup-row"><span class="mockup-icon">📄</span><span class="mockup-path">└── README.md</span><span class="mockup-size">dokumentasi</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="method-divider">method 02</div>
+
+  <!-- ════════════════════════════════
+       METHOD 2 — CLAUDE PROJECT
+  ════════════════════════════════ -->
+  <div class="method-section" id="method2">
+    <div class="method-header">
+      <div class="method-num-wrap">
+        <div class="method-num" style="color:var(--m2)">02</div>
+        <div class="method-difficulty diff-easy">Easy</div>
+      </div>
+      <div class="method-title-area">
+        <div class="method-title">Claude Project</div>
+        <div class="method-desc">claude.ai/projects · knowledge base · system prompt · private</div>
+      </div>
+      <div class="method-tags">
+        <span class="mtag" style="border-color:rgba(96,165,250,.3);color:var(--m2)">claude.ai</span>
+        <span class="mtag" style="border-color:rgba(96,165,250,.2);color:var(--m2)">Pro/Team</span>
+      </div>
+    </div>
+
+    <div class="steps-wrap">
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m2);color:var(--m2)">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Buka claude.ai → Buat Project baru</div>
+          <div class="step-body">Login ke <strong>claude.ai</strong> → klik <strong>Projects</strong> di sidebar kiri → <strong>New Project</strong> → beri nama <em>"Animation Skills Hub"</em>.</div>
+          <div class="mockup">
+            <div class="mockup-bar">
+              <div class="mockup-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <div class="mockup-url">claude.ai/projects</div>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-row"><span class="mockup-icon">📁</span><span>Klik: <span class="mockup-path">+ New Project</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">✏️</span><span>Name: <span class="mockup-path">Animation Skills Hub</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">📝</span><span>Description: <span class="mockup-path">Reference untuk animasi web & mobile</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">✅</span><span>Klik: <span class="mockup-path">Create Project</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m2);color:var(--m2)">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Tambah System Prompt ke Project</div>
+          <div class="step-body">Di dalam Project → klik <strong>Edit Project Instructions</strong> → paste prompt berikut:</div>
+          <div class="prompt-block">
+            <div class="prompt-header">
+              <span>// project instructions — copy semua</span>
+              <button class="copy-btn" onclick="copyPrompt(this)">copy</button>
+            </div>
+            <div class="prompt-body"><span class="prompt-highlight">Kamu adalah Animation Expert dengan keahlian mendalam di 5 area:</span>
+
+<span class="prompt-highlight">1. THREE.JS 3D ANIMATION</span>
+- AnimationMixer, SkeletonHelper, GLTF loader
+- Skeletal animation dengan hierarchy bone
+- Spring physics: damping, stiffness, oscillation
+- Orbit controls, raycasting, scene optimization
+- Contoh: mixer.clipAction(clip).play()
+
+<span class="prompt-highlight">2. CSS ANIMATIONS (HyperFrames)</span>
+- @keyframes, animation shorthand, will-change
+- transform & opacity ONLY untuk GPU performance
+- timing-function: ease-out (enter), ease-in (exit)
+- Glow: text-shadow multi-layer, conic-gradient
+- Shimmer: background-position animation
+- Glitch: ::before/::after clip-path offset
+
+<span class="prompt-highlight">3. FLUTTER ANIMATIONS</span>
+- Implicit: AnimatedContainer, AnimatedOpacity
+- Explicit: AnimationController + SingleTickerProviderStateMixin
+- Hero transitions: tag matching antar route
+- Physics: SpringDescription(mass, stiffness, damping)
+- Stagger: Interval(begin, end) pada CurvedAnimation
+- SELALU dispose() controller di dispose()
+
+<span class="prompt-highlight">4. ANIMATION DESIGNER (UI Transitions)</span>
+- Page transitions: fade, slide, scale, clip-path
+- Stagger: IntersectionObserver + nth-child delay
+- Parallax: requestAnimationFrame + speed multiplier
+- Microinteractions: spring scale, state swap, ripple
+- Skeleton: shimmer via background-position
+
+<span class="prompt-highlight">5. UI-ANIMATION (Motion Design)</span>
+- Duration tokens: 80ms micro, 150ms fast, 250ms base, 350ms slow
+- Easing: ease-out (enter), ease-in (exit), cubic-bezier(.34,1.3,.64,1) spring
+- Property priority: transform/opacity GPU ✓, width/top CPU ✗
+- A11Y: selalu tambah prefers-reduced-motion media query
+- will-change: transform, opacity — gunakan dengan bijak
+
+<span class="prompt-highlight">ATURAN JAWABAN:</span>
+- Selalu berikan kode yang bisa langsung dipakai
+- Sertakan komentar penjelasan di setiap kode
+- Tunjukkan versi "bad" vs "good" saat relevan
+- Ingatkan tentang aksesibilitas (reduced-motion)
+- Untuk Flutter: selalu ingatkan dispose() controller</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m2);color:var(--m2)">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Upload file HTML sebagai Knowledge</div>
+          <div class="step-body">Di Project → <strong>Add Content</strong> → <strong>Upload Files</strong> → pilih semua 6 file HTML yang sudah dibuat.</div>
+          <div class="alert tip">
+            <span class="alert-icon">💡</span>
+            <span>Claude akan bisa merujuk langsung ke isi file-file ini saat kamu bertanya. Misalnya: <strong>"Lihat contoh di flutter-animations.html"</strong></span>
+          </div>
+          <div class="checklist">
+            <div class="check-item done"><span class="check-icon">✓</span>animation-skills-hub.html</div>
+            <div class="check-item done"><span class="check-icon">✓</span>threejs-3d-animation.html</div>
+            <div class="check-item done"><span class="check-icon">✓</span>css-animations-hyperframes.html</div>
+            <div class="check-item done"><span class="check-icon">✓</span>flutter-animations.html</div>
+            <div class="check-item done"><span class="check-icon">✓</span>animation-designer.html</div>
+            <div class="check-item done"><span class="check-icon">✓</span>ui-animation.html</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m2);color:var(--m2)">4</div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Mulai chat di dalam Project</div>
+          <div class="step-body">Setiap kali buka chat <strong>di dalam project ini</strong>, Claude otomatis tahu semua skill animasi. Coba prompt berikut:</div>
+          <div class="info-row">
+            <div class="info-card">
+              <span class="ic-icon">💬</span>
+              <span class="ic-text">"Buatkan Hero transition Flutter untuk product card ke detail page"</span>
+            </div>
+            <div class="info-card">
+              <span class="ic-icon">💬</span>
+              <span class="ic-text">"Animasikan entrance list dengan stagger 80ms per item, CSS only"</span>
+            </div>
+            <div class="info-card">
+              <span class="ic-icon">💬</span>
+              <span class="ic-text">"Apa properti CSS yang aman dianimasikan tanpa trigger reflow?"</span>
+            </div>
+          </div>
+          <div class="alert good">
+            <span class="alert-icon">✅</span>
+            <span>Claude akan menjawab dengan konteks penuh dari semua skill yang sudah di-upload. Jawaban lebih spesifik dan akurat.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="method-divider">method 03</div>
+
+  <!-- ════════════════════════════════
+       METHOD 3 — CLAUDE API
+  ════════════════════════════════ -->
+  <div class="method-section" id="method3">
+    <div class="method-header">
+      <div class="method-num-wrap">
+        <div class="method-num" style="color:var(--m3)">03</div>
+        <div class="method-difficulty diff-hard">Advanced</div>
+      </div>
+      <div class="method-title-area">
+        <div class="method-title">Claude API + System Prompt</div>
+        <div class="method-desc">programmatic access · custom app · full control · production</div>
+      </div>
+      <div class="method-tags">
+        <span class="mtag" style="border-color:rgba(244,114,182,.3);color:var(--m3)">API Key</span>
+        <span class="mtag" style="border-color:rgba(244,114,182,.2);color:var(--m3)">Node.js</span>
+        <span class="mtag" style="border-color:rgba(244,114,182,.15);color:var(--m3)">Python</span>
+      </div>
+    </div>
+
+    <div class="steps-wrap">
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m3);color:var(--m3)">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Dapatkan API Key dari Anthropic Console</div>
+          <div class="step-body">Buka <strong>console.anthropic.com</strong> → Login / Sign Up → <strong>API Keys</strong> → <strong>Create Key</strong>. Simpan key dengan aman, tidak bisa dilihat lagi setelah ditutup.</div>
+          <div class="mockup">
+            <div class="mockup-bar">
+              <div class="mockup-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <div class="mockup-url">console.anthropic.com/api-keys</div>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-row"><span class="mockup-icon">🔑</span><span>Klik: <span class="mockup-path">+ Create Key</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">📝</span><span>Name: <span class="mockup-path">animation-skills-app</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">📋</span><span>Copy key: <span class="mockup-path">sk-ant-api03-...</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">⚠️</span><span>Simpan di <span class="mockup-path">.env</span> — jangan commit ke Git!</span></div>
+            </div>
+          </div>
+          <div class="alert warn">
+            <span class="alert-icon">⚠️</span>
+            <span>API key adalah <strong>berbayar per token</strong>. Pantau usage di console.anthropic.com/usage. Set billing alert agar tidak kena tagihan tak terduga.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m3);color:var(--m3)">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Setup project Node.js</div>
+          <div class="code-wrap">
+            <div class="code-top">
+              <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <span class="code-label">terminal</span>
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+            </div>
+            <pre class="code-body"><span class="cc"># Buat folder project</span>
+mkdir animation-skills-bot
+<span class="ck">cd</span> animation-skills-bot
+
+<span class="cc"># Init Node.js project</span>
+npm init -y
+
+<span class="cc"># Install Anthropic SDK & dotenv</span>
+npm install @anthropic-ai/sdk dotenv
+
+<span class="cc"># Buat file .env (simpan API key)</span>
+echo <span class="cs">"ANTHROPIC_API_KEY=sk-ant-api03-GANTI_INI"</span> > .env
+
+<span class="cc"># Buat .gitignore agar key tidak ter-commit</span>
+echo <span class="cs">".env\nnode_modules/"</span> > .gitignore</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m3);color:var(--m3)">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Buat file index.js dengan System Prompt skill</div>
+          <div class="code-wrap">
+            <div class="code-top">
+              <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <span class="code-label">index.js</span>
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+            </div>
+            <pre class="code-body"><span class="ck">import</span> Anthropic <span class="ck">from</span> <span class="cs">'@anthropic-ai/sdk'</span>;
+<span class="ck">import</span> <span class="cp">*</span> <span class="ck">as</span> readline <span class="ck">from</span> <span class="cs">'node:readline/promises'</span>;
+<span class="ck">import</span> <span class="cs">'dotenv/config'</span>;
+
+<span class="cc">// ── SYSTEM PROMPT — Animation Skills Expert ──</span>
+<span class="ck">const</span> SYSTEM_PROMPT = <span class="cs">`
+Kamu adalah Animation Expert. Keahlianmu:
+
+THREE.JS: AnimationMixer, skeletal bones, SpringSimulation,
+  OrbitControls. Selalu pakai will-change: transform.
+
+CSS ANIMATIONS: @keyframes, hanya animate transform &
+  opacity (GPU). ease-out untuk enter, ease-in untuk exit.
+  Durasi: 80ms micro, 150ms fast, 250ms base, 350ms slow.
+
+FLUTTER: AnimatedContainer (implicit), AnimationController
+  (explicit), Hero(tag:), SpringDescription. SELALU dispose().
+
+ANIMATION DESIGNER: Page transitions (fade/slide/scale/clip),
+  parallax multi-layer via RAF, stagger IntersectionObserver.
+
+UI-ANIMATION: Property priority (transform ✓, width ✗),
+  prefers-reduced-motion wajib, :focus-visible, motion tokens.
+
+Selalu: kode siap pakai + komentar + ingatkan aksesibilitas.
+`</span>;
+
+<span class="ck">const</span> client = <span class="ck">new</span> Anthropic();
+<span class="ck">const</span> rl = readline.<span class="cf">createInterface</span>({
+  input: process.stdin, output: process.stdout
+});
+
+<span class="ck">const</span> history = []; <span class="cc">// simpan riwayat percakapan</span>
+
+console.log(<span class="cs">'🎨 Animation Skills Bot siap!'</span>);
+console.log(<span class="cs">'Ketik pertanyaan animasi, atau "exit" untuk keluar.\n'</span>);
+
+<span class="ck">async function</span> <span class="cf">chat</span>() {
+  <span class="ck">while</span> (<span class="ck">true</span>) {
+    <span class="ck">const</span> input = <span class="ck">await</span> rl.<span class="cf">question</span>(<span class="cs">'Kamu: '</span>);
+    <span class="ck">if</span> (input.trim() === <span class="cs">'exit'</span>) { rl.<span class="cf">close</span>(); <span class="ck">break</span>; }
+    <span class="ck">if</span> (!input.trim()) <span class="ck">continue</span>;
+
+    history.<span class="cf">push</span>({ role: <span class="cs">'user'</span>, content: input });
+
+    <span class="ck">const</span> response = <span class="ck">await</span> client.messages.<span class="cf">create</span>({
+      model:      <span class="cs">'claude-sonnet-4-20250514'</span>,
+      max_tokens: <span class="cn">2048</span>,
+      system:     SYSTEM_PROMPT,
+      messages:   history,
+    });
+
+    <span class="ck">const</span> reply = response.content[<span class="cn">0</span>].text;
+    history.<span class="cf">push</span>({ role: <span class="cs">'assistant'</span>, content: reply });
+
+    console.log(<span class="cs">`\nClaude: ${reply}\n`</span>);
+  }
+}
+
+<span class="cf">chat</span>();</pre>
+          </div>
+          <div class="code-wrap">
+            <div class="code-top">
+              <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <span class="code-label">package.json — tambahkan "type": "module"</span>
+            </div>
+            <pre class="code-body">{
+  <span class="cp">"name"</span>: <span class="cs">"animation-skills-bot"</span>,
+  <span class="cp">"type"</span>: <span class="cs">"module"</span>,
+  <span class="cp">"scripts"</span>: {
+    <span class="cp">"start"</span>: <span class="cs">"node index.js"</span>
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m3);color:var(--m3)">4</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Jalankan bot</div>
+          <div class="code-wrap">
+            <div class="code-top">
+              <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <span class="code-label">terminal</span>
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+            </div>
+            <pre class="code-body">npm start
+
+<span class="cc"># Output:</span>
+<span class="cs">🎨 Animation Skills Bot siap!</span>
+<span class="cs">Ketik pertanyaan animasi, atau "exit" untuk keluar.</span>
+
+Kamu: Buatkan spring animation Flutter untuk FAB button
+Claude: Berikut implementasinya...
+
+Kamu: CSS shimmer untuk skeleton loader
+Claude: ...
+
+Kamu: exit</pre>
+          </div>
+          <div class="alert tip">
+            <span class="alert-icon">💡</span>
+            <span>Versi Python: <strong>pip install anthropic python-dotenv</strong>, lalu gunakan <strong>anthropic.Anthropic()</strong> dengan logika yang sama.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m3);color:var(--m3)">5</div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Versi Python (alternatif)</div>
+          <div class="code-wrap">
+            <div class="code-top">
+              <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <span class="code-label">bot.py</span>
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+            </div>
+            <pre class="code-body"><span class="ck">import</span> anthropic
+<span class="ck">from</span> dotenv <span class="ck">import</span> load_dotenv
+
+load_dotenv()
+client = anthropic.Anthropic()
+
+SYSTEM = <span class="cs">"""Kamu adalah Animation Expert.
+Keahlian: Three.js, CSS Animations, Flutter,
+Animation Designer, UI-Animation motion design.
+Selalu berikan kode siap pakai + komentar."""</span>
+
+history = []
+<span class="cf">print</span>(<span class="cs">"🎨 Animation Skills Bot (Python) siap!"</span>)
+
+<span class="ck">while</span> <span class="ck">True</span>:
+    user_input = <span class="cf">input</span>(<span class="cs">"Kamu: "</span>)
+    <span class="ck">if</span> user_input == <span class="cs">"exit"</span>: <span class="ck">break</span>
+    history.<span class="cf">append</span>({<span class="cs">"role"</span>: <span class="cs">"user"</span>, <span class="cs">"content"</span>: user_input})
+
+    response = client.messages.<span class="cf">create</span>(
+        model=<span class="cs">"claude-sonnet-4-20250514"</span>,
+        max_tokens=<span class="cn">2048</span>,
+        system=SYSTEM,
+        messages=history,
+    )
+    reply = response.content[<span class="cn">0</span>].text
+    history.<span class="cf">append</span>({<span class="cs">"role"</span>: <span class="cs">"assistant"</span>, <span class="cs">"content"</span>: reply})
+    <span class="cf">print</span>(<span class="cs">f"\nClaude: {reply}\n"</span>)</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="method-divider">method 04</div>
+
+  <!-- ════════════════════════════════
+       METHOD 4 — VERCEL / NETLIFY
+  ════════════════════════════════ -->
+  <div class="method-section" id="method4">
+    <div class="method-header">
+      <div class="method-num-wrap">
+        <div class="method-num" style="color:var(--m4)">04</div>
+        <div class="method-difficulty diff-medium">Medium</div>
+      </div>
+      <div class="method-title-area">
+        <div class="method-title">Deploy ke Vercel / Netlify</div>
+        <div class="method-desc">1-click deploy · CDN global · custom domain · CI/CD otomatis</div>
+      </div>
+      <div class="method-tags">
+        <span class="mtag" style="border-color:rgba(251,146,60,.3);color:var(--m4)">CDN</span>
+        <span class="mtag" style="border-color:rgba(251,146,60,.2);color:var(--m4)">Auto Deploy</span>
+        <span class="mtag" style="border-color:rgba(251,146,60,.15);color:var(--m4)">Free</span>
+      </div>
+    </div>
+
+    <div class="steps-wrap">
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m4);color:var(--m4)">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Persiapan — pastikan sudah ada di GitHub</div>
+          <div class="step-body">Vercel dan Netlify connect langsung ke GitHub. Pastikan repo <strong>animation-skills-hub</strong> sudah ada (lihat Method 01). Ini jadi prerequisite.</div>
+          <div class="alert tip">
+            <span class="alert-icon">💡</span>
+            <span>Kalau belum punya GitHub repo, selesaikan <strong>Method 01</strong> dulu sampai step 3 (push ke GitHub). Baru lanjut ke sini.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m4);color:var(--m4)">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Deploy ke Vercel (opsi A)</div>
+          <div class="mockup">
+            <div class="mockup-bar">
+              <div class="mockup-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <div class="mockup-url">vercel.com/new</div>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-row"><span class="mockup-icon">1️⃣</span><span>Buka <span class="mockup-path">vercel.com</span> → Continue with GitHub</span></div>
+              <div class="mockup-row"><span class="mockup-icon">2️⃣</span><span>Klik <span class="mockup-path">Import Project</span> → pilih repo <span class="mockup-path">animation-skills-hub</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">3️⃣</span><span>Framework Preset: <span class="mockup-path">Other</span> (bukan Next.js dll)</span></div>
+              <div class="mockup-row"><span class="mockup-icon">4️⃣</span><span>Output Directory: <span class="mockup-path">./</span> (root)</span></div>
+              <div class="mockup-row"><span class="mockup-icon">5️⃣</span><span>Klik <span class="mockup-path">Deploy</span> → tunggu ~30 detik</span></div>
+              <div class="mockup-row"><span class="mockup-icon">🚀</span><span>Live di: <span class="mockup-path">animation-skills-hub.vercel.app</span></span></div>
+            </div>
+          </div>
+          <div class="alert good">
+            <span class="alert-icon">✅</span>
+            <span>Setiap kali <strong>git push</strong>, Vercel otomatis redeploy. URL selalu up-to-date tanpa perlu manual deploy ulang.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m4);color:var(--m4)">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Deploy ke Netlify (opsi B)</div>
+          <div class="mockup">
+            <div class="mockup-bar">
+              <div class="mockup-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <div class="mockup-url">app.netlify.com/start</div>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-row"><span class="mockup-icon">1️⃣</span><span>Buka <span class="mockup-path">netlify.com</span> → Sign up with GitHub</span></div>
+              <div class="mockup-row"><span class="mockup-icon">2️⃣</span><span>Klik <span class="mockup-path">Add new site</span> → Import an existing project</span></div>
+              <div class="mockup-row"><span class="mockup-icon">3️⃣</span><span>Connect to GitHub → pilih repo</span></div>
+              <div class="mockup-row"><span class="mockup-icon">4️⃣</span><span>Build command: <span class="mockup-path">(kosongkan)</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">5️⃣</span><span>Publish directory: <span class="mockup-path">./</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">🚀</span><span>Live di: <span class="mockup-path">animation-skills-hub.netlify.app</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m4);color:var(--m4)">4</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Drag & Drop Netlify (cara paling cepat)</div>
+          <div class="step-body">Kalau tidak mau repot dengan GitHub, Netlify punya fitur drag & drop langsung dari browser.</div>
+          <div class="mockup">
+            <div class="mockup-bar">
+              <div class="mockup-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <div class="mockup-url">app.netlify.com/drop</div>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-row"><span class="mockup-icon">📁</span><span>Buat folder: <span class="mockup-path">animation-skills/</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">📄</span><span>Isi dengan semua 6 file HTML</span></div>
+              <div class="mockup-row"><span class="mockup-icon">🖱️</span><span>Drag folder ke halaman <span class="mockup-path">app.netlify.com/drop</span></span></div>
+              <div class="mockup-row"><span class="mockup-icon">⏳</span><span>Upload ~10 detik</span></div>
+              <div class="mockup-row"><span class="mockup-icon">🚀</span><span>Langsung live di URL random Netlify</span></div>
+            </div>
+          </div>
+          <div class="alert warn">
+            <span class="alert-icon">⚠️</span>
+            <span>Drag & drop di Netlify bersifat <strong>temporary</strong> tanpa akun. Buat akun Netlify gratis agar site permanen dan bisa custom URL.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-left">
+          <div class="step-circle" style="border-color:var(--m4);color:var(--m4)">5</div>
+        </div>
+        <div class="step-right">
+          <div class="step-title">Custom Domain (opsional)</div>
+          <div class="step-body">Kedua platform support custom domain gratis. Tambahkan domain sendiri agar lebih profesional.</div>
+          <div class="code-wrap">
+            <div class="code-top">
+              <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+              <span class="code-label">DNS settings (di domain registrar kamu)</span>
+            </div>
+            <pre class="code-body"><span class="cc"># Tambahkan CNAME record di DNS domain kamu:</span>
+
+<span class="cc"># Untuk Vercel:</span>
+Type: CNAME
+Name: skills  <span class="cc">(atau www)</span>
+Value: cname.vercel-dns.com
+
+<span class="cc"># Untuk Netlify:</span>
+Type: CNAME
+Name: skills
+Value: animation-skills-hub.netlify.app
+
+<span class="cc"># Hasilnya:</span>
+<span class="cs">skills.domainmu.com</span> → Animation Skills Hub</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
+       SUMMARY TABLE
+  ════════════════════════════════ -->
+  <div class="method-divider">ringkasan perbandingan</div>
+
+  <div class="method-section" style="margin-bottom:2rem">
+    <div class="method-header" style="grid-template-columns:1fr">
+      <div class="method-title-area">
+        <div class="method-title">Pilih Method yang Tepat</div>
+        <div class="method-desc">perbandingan 4 cara berdasarkan kebutuhan</div>
+      </div>
+    </div>
+    <div style="padding:1.5rem 2rem;overflow-x:auto">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Gratis?</th>
+            <th>Skill Level</th>
+            <th>Terbaik Untuk</th>
+            <th>Hasil</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-method" style="color:var(--m1)">① GitHub Pages</td>
+            <td>✅ Gratis</td>
+            <td>Pemula</td>
+            <td>Portofolio publik, berbagi dengan orang lain</td>
+            <td>URL publik permanen</td>
+          </tr>
+          <tr>
+            <td class="td-method" style="color:var(--m2)">② Claude Project</td>
+            <td>Pro plan</td>
+            <td>Pemula</td>
+            <td>Referensi pribadi saat chat dengan Claude</td>
+            <td>Claude yang lebih pintar soal animasi</td>
+          </tr>
+          <tr>
+            <td class="td-method" style="color:var(--m3)">③ Claude API</td>
+            <td>Pay per use</td>
+            <td>Developer</td>
+            <td>Integrasi ke app sendiri, chatbot animasi</td>
+            <td>Bot terminal / web app custom</td>
+          </tr>
+          <tr>
+            <td class="td-method" style="color:var(--m4)">④ Vercel/Netlify</td>
+            <td>✅ Gratis</td>
+            <td>Menengah</td>
+            <td>Deploy profesional, CI/CD otomatis</td>
+            <td>URL profesional + auto-update</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="padding:0 2rem 1.5rem">
+      <div class="info-row">
+        <div class="info-card">
+          <span class="ic-icon">🎯</span>
+          <span class="ic-text"><strong>Rekomendasi:</strong> Mulai dengan GitHub Pages (gratis, permanen), lalu tambah Claude Project untuk penggunaan harian.</span>
+        </div>
+        <div class="info-card">
+          <span class="ic-icon">🔗</span>
+          <span class="ic-text"><strong>Kombinasi terbaik:</strong> GitHub Pages (host) + Claude Project (AI context) = skill hub yang powerful.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  Animation Skills Hub — Setup Guide lengkap · 4 methods · GitHub Pages · Claude Project · API · Vercel/Netlify
+</footer>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-wrap').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function copyPrompt(btn) {
+  const body = btn.closest('.prompt-block').querySelector('.prompt-body');
+  const text = body.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// Active nav step on scroll
+const sections = ['method1','method2','method3','method4'];
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 100;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    const step = document.querySelectorAll('.nav-step')[i];
+    if (el && step) {
+      const active = y >= el.offsetTop && y < (el.offsetTop + el.offsetHeight);
+      step.style.background = active ? `rgba(255,255,255,0.08)` : '';
+    }
+  });
+}, { passive: true });
+</script>
+</body>
+</html>

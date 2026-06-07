@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three.js 3D Animation Demo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: rgba(255,255,255,0.08);
+    --accent: #E05A30;
+    --accent2: #f0873a;
+    --text: #f0ede8;
+    --muted: rgba(240,237,232,0.45);
+    --code: #1a1a24;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 2rem 2.5rem 1.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .logo-area h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 4vw, 34px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1;
+  }
+  .logo-area h1 span { color: var(--accent); }
+  .logo-area p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: .04em;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-weight: 500;
+    letter-spacing: .06em;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    min-height: calc(100vh - 90px);
+  }
+
+  /* ── CANVAS AREA ── */
+  .canvas-wrap {
+    position: relative;
+    background: radial-gradient(ellipse at 50% 40%, #1a1020 0%, var(--bg) 70%);
+    overflow: hidden;
+  }
+  canvas { display: block; width: 100% !important; }
+
+  .canvas-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .corner-label {
+    position: absolute;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .corner-label.tl { top: 1.25rem; left: 1.5rem; }
+  .corner-label.tr { top: 1.25rem; right: 1.5rem; text-align: right; }
+  .corner-label.bl { bottom: 1.25rem; left: 1.5rem; }
+
+  .axis-indicator {
+    position: absolute;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    display: flex;
+    gap: 6px;
+  }
+  .axis-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .section {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  /* ANIMATION PRESETS */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .preset-btn {
+    background: var(--code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: all .2s;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .preset-btn:hover { border-color: var(--accent); background: rgba(224,90,48,.08); }
+  .preset-btn.active { border-color: var(--accent); background: rgba(224,90,48,.12); }
+  .preset-btn .p-icon { font-size: 18px; }
+  .preset-btn .p-name { font-size: 11px; font-weight: 500; color: var(--text); }
+  .preset-btn .p-sub { font-size: 10px; color: var(--muted); }
+
+  /* SLIDERS */
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+  }
+  .slider-label span:first-child { color: var(--muted); }
+  .slider-label span:last-child { color: var(--accent); font-weight: 500; }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 6px rgba(224,90,48,.5);
+  }
+  input[type=range]:hover { background: rgba(224,90,48,.3); }
+
+  /* PHYSICS TOGGLES */
+  .toggle-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .toggle-label { font-size: 12px; color: var(--muted); }
+  .toggle {
+    width: 36px; height: 20px;
+    background: var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    transition: background .2s;
+    border: 1px solid transparent;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    top: 2px; left: 2px;
+    transition: left .2s;
+  }
+  .toggle.on::after { left: 18px; }
+
+  /* STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat-box {
+    background: var(--code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .stat-box .s-val {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+    display: block;
+  }
+  .stat-box .s-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+
+  /* CODE SNIPPET */
+  .code-block {
+    background: var(--code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--muted);
+  }
+  .code-block .kw { color: #c792ea; }
+  .code-block .fn { color: #82aaff; }
+  .code-block .str { color: #c3e88d; }
+  .code-block .num { color: var(--accent2); }
+  .code-block .cm { color: #546e7a; }
+
+  /* DRAG HINT */
+  .drag-hint {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+    animation: hintPulse 3s ease-in-out infinite;
+  }
+  @keyframes hintPulse { 0%,100%{opacity:.4} 50%{opacity:.9} }
+  .drag-icon {
+    width: 20px; height: 20px;
+    border: 1px solid var(--muted);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { border-left: none; border-top: 1px solid var(--border); }
+    .canvas-wrap { min-height: 380px; }
+    header { padding: 1.25rem 1rem; }
+    .section { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <h1>Three<span>.js</span> Animation</h1>
+    <p>Skeletal · Physics · Blend Poses · GLTF</p>
+  </div>
+  <span class="badge">▶ LIVE DEMO</span>
+</header>
+
+<div class="layout">
+  <!-- CANVAS -->
+  <div class="canvas-wrap">
+    <canvas id="c"></canvas>
+    <div class="canvas-overlay">
+      <div class="corner-label tl" id="fps-label">FPS: –</div>
+      <div class="corner-label tr">drag to orbit · scroll to zoom</div>
+      <div class="corner-label bl" id="anim-label">IDLE</div>
+      <div class="drag-hint" id="drag-hint">
+        <div class="drag-icon">↺</div>
+        <span>Drag untuk memutar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- PRESETS -->
+    <div class="section">
+      <div class="section-title">// animation presets</div>
+      <div class="preset-grid">
+        <button class="preset-btn active" onclick="setPreset('idle')" id="btn-idle">
+          <span class="p-icon">🧍</span>
+          <span class="p-name">Idle</span>
+          <span class="p-sub">resting pose</span>
+        </button>
+        <button class="preset-btn" onclick="setPreset('walk')" id="btn-walk">
+          <span class="p-icon">🚶</span>
+          <span class="p-name">Walk</span>
+          <span class="p-sub">locomotion</span>
+        </button>
+        <button class="preset-btn" onclick="setPreset('run')" id="btn-run">
+          <span class="p-icon">🏃</span>
+          <span class="p-name">Run</span>
+          <span class="p-sub">fast cycle</span>
+        </button>
+        <button class="preset-btn" onclick="setPreset('jump')" id="btn-jump">
+          <span class="p-icon">⬆️</span>
+          <span class="p-name">Jump</span>
+          <span class="p-sub">spring physics</span>
+        </button>
+        <button class="preset-btn" onclick="setPreset('wave')" id="btn-wave">
+          <span class="p-icon">👋</span>
+          <span class="p-name">Wave</span>
+          <span class="p-sub">arm gesture</span>
+        </button>
+        <button class="preset-btn" onclick="setPreset('dance')" id="btn-dance">
+          <span class="p-icon">💃</span>
+          <span class="p-name">Dance</span>
+          <span class="p-sub">blend demo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="section">
+      <div class="section-title">// animation controls</div>
+      <div class="slider-row">
+        <div class="slider-item">
+          <div class="slider-label"><span>Speed</span><span id="speed-val">1.0×</span></div>
+          <input type="range" id="speed" min="0" max="30" value="10" oninput="updateSpeed(this.value)">
+        </div>
+        <div class="slider-item">
+          <div class="slider-label"><span>Blend Weight</span><span id="blend-val">100%</span></div>
+          <input type="range" id="blend" min="0" max="100" value="100" oninput="updateBlend(this.value)">
+        </div>
+        <div class="slider-item">
+          <div class="slider-label"><span>Amplitude</span><span id="amp-val">1.0×</span></div>
+          <input type="range" id="amp" min="1" max="30" value="10" oninput="updateAmp(this.value)">
+        </div>
+      </div>
+    </div>
+
+    <!-- PHYSICS -->
+    <div class="section">
+      <div class="section-title">// physics</div>
+      <div class="toggle-grid">
+        <div class="toggle-row">
+          <span class="toggle-label">Spring Damping</span>
+          <div class="toggle on" id="tog-spring" onclick="togglePhysics('spring')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Oscillation</span>
+          <div class="toggle on" id="tog-osc" onclick="togglePhysics('osc')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Skeleton Visible</span>
+          <div class="toggle on" id="tog-skel" onclick="togglePhysics('skel')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Grid Helper</span>
+          <div class="toggle on" id="tog-grid" onclick="togglePhysics('grid')"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="section">
+      <div class="section-title">// runtime stats</div>
+      <div class="stats-grid">
+        <div class="stat-box"><span class="s-val" id="stat-fps">60</span><span class="s-label">FPS</span></div>
+        <div class="stat-box"><span class="s-val" id="stat-bones">12</span><span class="s-label">Bones</span></div>
+        <div class="stat-box"><span class="s-val" id="stat-verts">–</span><span class="s-label">Vertices</span></div>
+        <div class="stat-box"><span class="s-val" id="stat-frame">0</span><span class="s-label">Frame</span></div>
+      </div>
+    </div>
+
+    <!-- CODE SNIPPET -->
+    <div class="section">
+      <div class="section-title">// code snippet</div>
+      <div class="code-block" id="code-block"><span class="cm">// Three.js skeletal animation</span>
+<span class="kw">const</span> mixer = <span class="kw">new</span> THREE.<span class="fn">AnimationMixer</span>(mesh);
+
+<span class="cm">// Load GLTF with bones</span>
+loader.<span class="fn">load</span>(<span class="str">'robot.glb'</span>, (gltf) => {
+  <span class="kw">const</span> clip = gltf.animations[<span class="num">0</span>];
+  <span class="kw">const</span> action = mixer.<span class="fn">clipAction</span>(clip);
+  action.timeScale = <span class="num">1.0</span>;
+  action.<span class="fn">play</span>();
+});
+
+<span class="cm">// Animate loop</span>
+<span class="fn">animate</span>(() => {
+  mixer.<span class="fn">update</span>(delta);
+});</div>
+    </div>
+
+  </div><!-- /sidebar -->
+</div><!-- /layout -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ─────────────────────────────────────────────
+//  THREE.JS SCENE SETUP
+// ─────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = null;
+scene.fog = new THREE.FogExp2(0x0a0a0f, 0.04);
+
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(0, 2.5, 7);
+camera.lookAt(0, 1.5, 0);
+
+// ─── LIGHTS ───
+const ambLight = new THREE.AmbientLight(0x1a1030, 1.2);
+scene.add(ambLight);
+
+const dirLight = new THREE.DirectionalLight(0xfff5e0, 2.5);
+dirLight.position.set(5, 8, 5);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(1024, 1024);
+dirLight.shadow.camera.near = 0.5;
+dirLight.shadow.camera.far = 30;
+dirLight.shadow.camera.left = -6;
+dirLight.shadow.camera.right = 6;
+dirLight.shadow.camera.top = 8;
+dirLight.shadow.camera.bottom = -2;
+scene.add(dirLight);
+
+const rimLight = new THREE.PointLight(0xe05a30, 3, 12);
+rimLight.position.set(-3, 3, -2);
+scene.add(rimLight);
+
+const fillLight = new THREE.PointLight(0x3040a0, 1.5, 10);
+fillLight.position.set(3, 1, 3);
+scene.add(fillLight);
+
+// ─── GRID ───
+const gridHelper = new THREE.GridHelper(16, 16, 0x222230, 0x181825);
+gridHelper.position.y = -0.01;
+scene.add(gridHelper);
+
+// ─── SHADOW PLANE ───
+const planeGeo = new THREE.PlaneGeometry(20, 20);
+const planeMat = new THREE.ShadowMaterial({ opacity: 0.35 });
+const plane = new THREE.Mesh(planeGeo, planeMat);
+plane.rotation.x = -Math.PI / 2;
+plane.receiveShadow = true;
+scene.add(plane);
+
+// ─────────────────────────────────────────────
+//  BUILD SKELETAL CHARACTER (procedural)
+// ─────────────────────────────────────────────
+const ACCENT = 0xe05a30;
+const METAL  = 0x8090a8;
+const DARK   = 0x1a2030;
+
+function makeMat(color, rough=0.4, metal=0.6) {
+  return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+}
+
+// BONES
+const bones = {};
+const rootBone = new THREE.Bone();
+rootBone.position.set(0, 0, 0);
+
+// spine chain
+const hip   = new THREE.Bone(); hip.position.set(0, 0.9, 0);   rootBone.add(hip);
+const spine = new THREE.Bone(); spine.position.set(0, 0.6, 0); hip.add(spine);
+const chest = new THREE.Bone(); chest.position.set(0, 0.5, 0); spine.add(chest);
+const neck  = new THREE.Bone(); neck.position.set(0, 0.4, 0);  chest.add(neck);
+const head  = new THREE.Bone(); head.position.set(0, 0.3, 0);  neck.add(head);
+
+// arms
+const lShoulder = new THREE.Bone(); lShoulder.position.set( 0.55, 0, 0); chest.add(lShoulder);
+const rShoulder = new THREE.Bone(); rShoulder.position.set(-0.55, 0, 0); chest.add(rShoulder);
+const lElbow    = new THREE.Bone(); lElbow.position.set(0.5, -0.55, 0);   lShoulder.add(lElbow);
+const rElbow    = new THREE.Bone(); rElbow.position.set(-0.5, -0.55, 0);  rShoulder.add(rElbow);
+const lHand     = new THREE.Bone(); lHand.position.set(0, -0.45, 0);      lElbow.add(lHand);
+const rHand     = new THREE.Bone(); rHand.position.set(0, -0.45, 0);      rElbow.add(rHand);
+
+// legs
+const lHip  = new THREE.Bone(); lHip.position.set( 0.3, -0.1, 0);  hip.add(lHip);
+const rHip  = new THREE.Bone(); rHip.position.set(-0.3, -0.1, 0);  hip.add(rHip);
+const lKnee = new THREE.Bone(); lKnee.position.set(0, -0.6, 0);     lHip.add(lKnee);
+const rKnee = new THREE.Bone(); rKnee.position.set(0, -0.6, 0);     rHip.add(rKnee);
+const lFoot = new THREE.Bone(); lFoot.position.set(0, -0.6, 0.1);   lKnee.add(lFoot);
+const rFoot = new THREE.Bone(); rFoot.position.set(0, -0.6, 0.1);   rKnee.add(rFoot);
+
+Object.assign(bones, { rootBone, hip, spine, chest, neck, head,
+  lShoulder, rShoulder, lElbow, rElbow, lHand, rHand,
+  lHip, rHip, lKnee, rKnee, lFoot, rFoot });
+
+const skeleton = new THREE.Skeleton([
+  rootBone, hip, spine, chest, neck, head,
+  lShoulder, rShoulder, lElbow, rElbow, lHand, rHand,
+  lHip, rHip, lKnee, rKnee, lFoot, rFoot
+]);
+
+// ─── BODY MESH PARTS ───
+const group = new THREE.Group();
+scene.add(group);
+
+function makeSegment(geo, mat, bone, offset=[0,0,0]) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(...offset);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  group.add(m);
+  return m;
+}
+
+const parts = [];
+
+// torso
+const torsoGeo = new THREE.BoxGeometry(0.9, 0.65, 0.4);
+const torsoMesh = new THREE.Mesh(torsoGeo, makeMat(METAL, 0.3, 0.8));
+torsoMesh.castShadow = true;
+group.add(torsoMesh);
+parts.push({ mesh: torsoMesh, bone: spine, offsetY: 0.35 });
+
+// pelvis
+const pelvisGeo = new THREE.BoxGeometry(0.72, 0.3, 0.38);
+const pelvisMesh = new THREE.Mesh(pelvisGeo, makeMat(DARK, 0.5, 0.7));
+pelvisMesh.castShadow = true;
+group.add(pelvisMesh);
+parts.push({ mesh: pelvisMesh, bone: hip, offsetY: 0 });
+
+// head
+const headGeo = new THREE.BoxGeometry(0.5, 0.45, 0.44);
+const headMesh = new THREE.Mesh(headGeo, makeMat(METAL, 0.2, 0.9));
+headMesh.castShadow = true;
+group.add(headMesh);
+parts.push({ mesh: headMesh, bone: head, offsetY: 0.1 });
+
+// visor
+const visorGeo = new THREE.BoxGeometry(0.42, 0.12, 0.06);
+const visorMesh = new THREE.Mesh(visorGeo, new THREE.MeshStandardMaterial({
+  color: 0xe05a30, roughness: 0.1, metalness: 0.1, emissive: 0xe05a30, emissiveIntensity: 0.6
+}));
+group.add(visorMesh);
+parts.push({ mesh: visorMesh, bone: head, offsetY: 0.09, offsetZ: 0.25 });
+
+// upper arms
+const uArmGeo = new THREE.CylinderGeometry(0.1, 0.09, 0.48, 8);
+const lUArmMesh = new THREE.Mesh(uArmGeo, makeMat(METAL, 0.4, 0.7));
+lUArmMesh.castShadow = true;
+group.add(lUArmMesh);
+parts.push({ mesh: lUArmMesh, bone: lShoulder, offsetX: 0.25 });
+
+const rUArmMesh = new THREE.Mesh(uArmGeo, makeMat(METAL, 0.4, 0.7));
+rUArmMesh.castShadow = true;
+group.add(rUArmMesh);
+parts.push({ mesh: rUArmMesh, bone: rShoulder, offsetX: -0.25 });
+
+// forearms
+const fArmGeo = new THREE.CylinderGeometry(0.085, 0.075, 0.42, 8);
+const lFArmMesh = new THREE.Mesh(fArmGeo, makeMat(DARK, 0.5, 0.6));
+lFArmMesh.castShadow = true;
+group.add(lFArmMesh);
+parts.push({ mesh: lFArmMesh, bone: lElbow, offsetX: 0, offsetY: -0.21 });
+
+const rFArmMesh = new THREE.Mesh(fArmGeo, makeMat(DARK, 0.5, 0.6));
+rFArmMesh.castShadow = true;
+group.add(rFArmMesh);
+parts.push({ mesh: rFArmMesh, bone: rElbow, offsetX: 0, offsetY: -0.21 });
+
+// hands
+const handGeo = new THREE.BoxGeometry(0.14, 0.18, 0.1);
+[lHand, rHand].forEach((b, i) => {
+  const h = new THREE.Mesh(handGeo, makeMat(ACCENT, 0.3, 0.5));
+  h.castShadow = true;
+  group.add(h);
+  parts.push({ mesh: h, bone: b, offsetY: -0.08 });
+});
+
+// upper legs
+const uLegGeo = new THREE.CylinderGeometry(0.13, 0.11, 0.55, 8);
+[lHip, rHip].forEach((b, i) => {
+  const leg = new THREE.Mesh(uLegGeo, makeMat(METAL, 0.4, 0.7));
+  leg.castShadow = true;
+  group.add(leg);
+  parts.push({ mesh: leg, bone: b, offsetY: -0.27 });
+});
+
+// lower legs
+const lLegGeo = new THREE.CylinderGeometry(0.1, 0.09, 0.52, 8);
+[lKnee, rKnee].forEach((b, i) => {
+  const l = new THREE.Mesh(lLegGeo, makeMat(DARK, 0.5, 0.6));
+  l.castShadow = true;
+  group.add(l);
+  parts.push({ mesh: l, bone: b, offsetY: -0.26 });
+});
+
+// feet
+const footGeo = new THREE.BoxGeometry(0.2, 0.1, 0.32);
+[lFoot, rFoot].forEach((b) => {
+  const f = new THREE.Mesh(footGeo, makeMat(ACCENT, 0.4, 0.5));
+  f.castShadow = true;
+  group.add(f);
+  parts.push({ mesh: f, bone: b, offsetY: -0.04, offsetZ: 0.07 });
+});
+
+// shoulder pads
+const padGeo = new THREE.SphereGeometry(0.18, 8, 6);
+[lShoulder, rShoulder].forEach((b, i) => {
+  const pad = new THREE.Mesh(padGeo, makeMat(ACCENT, 0.3, 0.5));
+  pad.scale.set(1, 0.7, 1);
+  pad.castShadow = true;
+  group.add(pad);
+  const sign = i === 0 ? 1 : -1;
+  parts.push({ mesh: pad, bone: b, offsetX: 0 });
+});
+
+// ─────────────────────────────────────────────
+//  SKELETON VISUALIZER (lines)
+// ─────────────────────────────────────────────
+const boneLines = [];
+function makeBoneLine(boneA, boneB) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+  const mat = new THREE.LineBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0.6 });
+  const line = new THREE.Line(geo, mat);
+  scene.add(line);
+  boneLines.push({ line, boneA, boneB });
+}
+
+// spine
+makeBoneLine(hip, spine); makeBoneLine(spine, chest);
+makeBoneLine(chest, neck); makeBoneLine(neck, head);
+// arms
+makeBoneLine(chest, lShoulder); makeBoneLine(lShoulder, lElbow);
+makeBoneLine(lElbow, lHand);
+makeBoneLine(chest, rShoulder); makeBoneLine(rShoulder, rElbow);
+makeBoneLine(rElbow, rHand);
+// legs
+makeBoneLine(hip, lHip); makeBoneLine(lHip, lKnee); makeBoneLine(lKnee, lFoot);
+makeBoneLine(hip, rHip); makeBoneLine(rHip, rKnee); makeBoneLine(rKnee, rFoot);
+
+// ─────────────────────────────────────────────
+//  ORBIT CONTROLS (manual)
+// ─────────────────────────────────────────────
+let isDragging = false, lastX = 0, lastY = 0;
+let camTheta = 0, camPhi = 0.35, camRadius = 7;
+let targetTheta = 0, targetPhi = 0.35;
+
+canvas.addEventListener('mousedown', e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; document.getElementById('drag-hint').style.display='none'; });
+canvas.addEventListener('touchstart', e => { isDragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; document.getElementById('drag-hint').style.display='none'; });
+window.addEventListener('mouseup', () => isDragging = false);
+window.addEventListener('touchend', () => isDragging = false);
+
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  targetTheta -= (e.clientX - lastX) * 0.008;
+  targetPhi   = Math.max(0.1, Math.min(1.2, targetPhi - (e.clientY - lastY) * 0.005));
+  lastX = e.clientX; lastY = e.clientY;
+});
+window.addEventListener('touchmove', e => {
+  if (!isDragging) return;
+  targetTheta -= (e.touches[0].clientX - lastX) * 0.01;
+  targetPhi   = Math.max(0.1, Math.min(1.2, targetPhi - (e.touches[0].clientY - lastY) * 0.007));
+  lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+});
+canvas.addEventListener('wheel', e => {
+  camRadius = Math.max(3, Math.min(14, camRadius + e.deltaY * 0.01));
+});
+
+// ─────────────────────────────────────────────
+//  ANIMATION STATE
+// ─────────────────────────────────────────────
+let state = {
+  preset: 'idle',
+  speed: 1.0,
+  blend: 1.0,
+  amp: 1.0,
+  spring: true,
+  osc: true,
+  skelVis: true,
+  gridVis: true,
+  t: 0,
+  frame: 0,
+  jumpPhase: 0,
+  jumpActive: false,
+  jumpVel: 0,
+  jumpY: 0,
+};
+
+const codeSnippets = {
+  idle: `<span class="cm">// Idle — breathing oscillation</span>
+<span class="kw">const</span> breath = Math.<span class="fn">sin</span>(t * <span class="num">1.2</span>) * <span class="num">0.02</span>;
+spine.rotation.x = breath;
+head.rotation.y = Math.<span class="fn">sin</span>(t * <span class="num">0.5</span>) * <span class="num">0.1</span>;`,
+  walk: `<span class="cm">// Walk cycle — sinusoidal gait</span>
+lHip.rotation.x  =  Math.<span class="fn">sin</span>(t * <span class="num">2</span>) * amp;
+rHip.rotation.x  = -Math.<span class="fn">sin</span>(t * <span class="num">2</span>) * amp;
+lShoulder.rotation.x = -Math.<span class="fn">sin</span>(t * <span class="num">2</span>) * amp;`,
+  run: `<span class="cm">// Run — fast cycle + lean</span>
+spine.rotation.x = <span class="num">-0.25</span>;
+lHip.rotation.x  =  Math.<span class="fn">sin</span>(t * <span class="num">5</span>) * amp;
+rHip.rotation.x  = -Math.<span class="fn">sin</span>(t * <span class="num">5</span>) * amp;`,
+  jump: `<span class="cm">// Jump — spring physics</span>
+<span class="kw">const</span> spring = <span class="num">-0.8</span>;
+<span class="kw">const</span> damping = <span class="num">0.75</span>;
+vel += (target - y) * spring;
+vel *= damping;
+y += vel;`,
+  wave: `<span class="cm">// Wave — arm gesture blend</span>
+<span class="kw">const</span> w = Math.<span class="fn">sin</span>(t * <span class="num">4</span>);
+rShoulder.rotation.z = <span class="num">-1.2</span> - w * <span class="num">0.3</span>;
+rElbow.rotation.z    = <span class="num">0.8</span>  + w * <span class="num">0.2</span>;`,
+  dance: `<span class="cm">// Dance — multi-bone blend</span>
+hip.rotation.y    = Math.<span class="fn">sin</span>(t * <span class="num">2</span>) * <span class="num">0.4</span>;
+spine.rotation.z  = Math.<span class="fn">sin</span>(t * <span class="num">2</span>) * <span class="num">0.15</span>;
+lShoulder.rotation.x = Math.<span class="fn">sin</span>(t * <span class="num">3</span>) * amp;`,
+};
+
+// ─────────────────────────────────────────────
+//  ANIMATION FUNCTIONS
+// ─────────────────────────────────────────────
+function resetBones() {
+  [hip, spine, chest, neck, head,
+   lShoulder, rShoulder, lElbow, rElbow, lHand, rHand,
+   lHip, rHip, lKnee, rKnee, lFoot, rFoot].forEach(b => {
+    b.rotation.set(0, 0, 0);
+    b.position.y = b.position.y; // keep original
+  });
+}
+
+function animIdle(t, amp) {
+  const b = Math.sin(t * 1.2) * 0.022 * amp;
+  const sway = Math.sin(t * 0.6) * 0.018 * amp;
+  spine.rotation.x = b;
+  chest.rotation.x = b * 0.5;
+  head.rotation.y = Math.sin(t * 0.5) * 0.12 * amp;
+  head.rotation.x = -0.05 + Math.sin(t * 0.8) * 0.03 * amp;
+  lShoulder.rotation.z =  0.08 + Math.sin(t * 0.7) * 0.04 * amp;
+  rShoulder.rotation.z = -0.08 - Math.sin(t * 0.7) * 0.04 * amp;
+  lElbow.rotation.z =  0.05 + Math.sin(t * 0.9) * 0.03 * amp;
+  rElbow.rotation.z = -0.05 - Math.sin(t * 0.9) * 0.03 * amp;
+  hip.rotation.y = sway;
+}
+
+function animWalk(t, amp) {
+  const s = Math.sin(t * 2);
+  const c = Math.cos(t * 2);
+  hip.rotation.y = Math.sin(t * 2) * 0.12 * amp;
+  spine.rotation.z = -Math.sin(t * 2) * 0.07 * amp;
+  lHip.rotation.x  =  s * 0.55 * amp;
+  rHip.rotation.x  = -s * 0.55 * amp;
+  lKnee.rotation.x = Math.max(0, -s * 0.7 * amp);
+  rKnee.rotation.x = Math.max(0, s * 0.7 * amp);
+  lFoot.rotation.x = s * 0.2 * amp;
+  rFoot.rotation.x = -s * 0.2 * amp;
+  lShoulder.rotation.x = -s * 0.35 * amp;
+  rShoulder.rotation.x =  s * 0.35 * amp;
+  lElbow.rotation.z =  0.1 + c * 0.1 * amp;
+  rElbow.rotation.z = -0.1 - c * 0.1 * amp;
+  head.rotation.y = Math.sin(t * 0.5) * 0.06 * amp;
+  group.position.x = Math.sin(t * 2) * 0.015 * amp;
+}
+
+function animRun(t, amp) {
+  const s = Math.sin(t * 5);
+  const c = Math.cos(t * 5);
+  spine.rotation.x = -0.28 * amp;
+  hip.rotation.y = s * 0.15 * amp;
+  lHip.rotation.x  =  s * 0.9 * amp;
+  rHip.rotation.x  = -s * 0.9 * amp;
+  lKnee.rotation.x = Math.max(0, -s * 1.1 * amp);
+  rKnee.rotation.x = Math.max(0, s * 1.1 * amp);
+  lFoot.rotation.x = s * 0.35 * amp;
+  rFoot.rotation.x = -s * 0.35 * amp;
+  lShoulder.rotation.x = -s * 0.65 * amp;
+  rShoulder.rotation.x =  s * 0.65 * amp;
+  lElbow.rotation.x = c * 0.5 * amp;
+  rElbow.rotation.x = -c * 0.5 * amp;
+  chest.rotation.x = -0.15 * amp;
+  group.position.y = Math.abs(Math.sin(t * 5)) * 0.08 * amp;
+}
+
+function animJump(t, amp, dt) {
+  if (!state.jumpActive && state.preset === 'jump') {
+    state.jumpActive = true;
+    state.jumpVel = 0.12 * amp;
+    state.jumpY = 0;
+  }
+  if (state.jumpActive) {
+    if (state.spring) {
+      state.jumpVel -= 0.008;
+      state.jumpY += state.jumpVel;
+      if (state.jumpY < 0) {
+        state.jumpY = 0;
+        if (state.osc) {
+          state.jumpVel *= -0.45;
+          if (Math.abs(state.jumpVel) < 0.003) { state.jumpVel = 0; state.jumpActive = false; setTimeout(() => { state.jumpActive = true; state.jumpVel = 0.12 * amp; }, 800); }
+        } else { state.jumpActive = false; setTimeout(() => { state.jumpActive = true; state.jumpVel = 0.12 * amp; }, 800); }
+      }
+    }
+    group.position.y = Math.max(0, state.jumpY);
+    // pose
+    const airFactor = state.jumpY / (0.12 * amp) * 2;
+    lHip.rotation.x  = -0.5 * airFactor;
+    rHip.rotation.x  = -0.5 * airFactor;
+    lKnee.rotation.x =  0.8 * airFactor;
+    rKnee.rotation.x =  0.8 * airFactor;
+    spine.rotation.x = -0.1 * airFactor;
+    lShoulder.rotation.x = 0.5 * airFactor;
+    rShoulder.rotation.x = 0.5 * airFactor;
+  }
+}
+
+function animWave(t, amp) {
+  head.rotation.y = Math.sin(t * 0.5) * 0.1;
+  const w = Math.sin(t * 4) * amp;
+  lShoulder.rotation.z =  0.1;
+  rShoulder.rotation.z = -1.2 - w * 0.3;
+  rShoulder.rotation.x =  0.3 + Math.sin(t * 0.6) * 0.05;
+  rElbow.rotation.z    = -0.9 - w * 0.2;
+  rHand.rotation.z     = -0.3 + w * 0.15;
+  lHip.rotation.x  = Math.sin(t * 0.8) * 0.06;
+  rHip.rotation.x  = Math.cos(t * 0.8) * 0.06;
+  spine.rotation.z = Math.sin(t * 0.7) * 0.04;
+}
+
+function animDance(t, amp) {
+  const s2 = Math.sin(t * 2), c2 = Math.cos(t * 2);
+  const s3 = Math.sin(t * 3), c3 = Math.cos(t * 3);
+  hip.rotation.y   = s2 * 0.38 * amp;
+  hip.rotation.z   = Math.sin(t * 1.5) * 0.12 * amp;
+  spine.rotation.z = s2 * 0.14 * amp;
+  spine.rotation.x = Math.abs(c2) * 0.08 * amp;
+  chest.rotation.z = -s2 * 0.08 * amp;
+  head.rotation.y  = s3 * 0.22 * amp;
+  lShoulder.rotation.x = -s3 * 0.55 * amp;
+  rShoulder.rotation.x =  s3 * 0.55 * amp;
+  lShoulder.rotation.z =  0.12 + c2 * 0.22 * amp;
+  rShoulder.rotation.z = -0.12 - c2 * 0.22 * amp;
+  lElbow.rotation.z    =  0.2 + s3 * 0.25 * amp;
+  rElbow.rotation.z    = -0.2 - s3 * 0.25 * amp;
+  lHip.rotation.x  = s2 * 0.3 * amp;
+  rHip.rotation.x  = -s2 * 0.3 * amp;
+  lKnee.rotation.x = Math.max(0, s2 * 0.35 * amp);
+  rKnee.rotation.x = Math.max(0, -s2 * 0.35 * amp);
+  group.position.y = (1 + Math.sin(t * 2 * 2)) * 0.04 * amp;
+  group.position.x = Math.sin(t * 1.5) * 0.07 * amp;
+}
+
+// ─────────────────────────────────────────────
+//  UPDATE BONE LINE VISUALIZATION
+// ─────────────────────────────────────────────
+const tmpVec = new THREE.Vector3();
+function updateBoneLines() {
+  boneLines.forEach(({ line, boneA, boneB }) => {
+    boneA.getWorldPosition(tmpVec);
+    const pos = line.geometry.attributes.position;
+    pos.setXYZ(0, tmpVec.x, tmpVec.y, tmpVec.z);
+    boneB.getWorldPosition(tmpVec);
+    pos.setXYZ(1, tmpVec.x, tmpVec.y, tmpVec.z);
+    pos.needsUpdate = true;
+  });
+}
+
+// ─────────────────────────────────────────────
+//  UPDATE MESH PARTS TO FOLLOW BONES
+// ─────────────────────────────────────────────
+function updateMeshParts() {
+  parts.forEach(({ mesh, bone, offsetX=0, offsetY=0, offsetZ=0 }) => {
+    bone.getWorldPosition(tmpVec);
+    mesh.position.set(tmpVec.x + offsetX, tmpVec.y + offsetY, tmpVec.z + offsetZ);
+    mesh.quaternion.copy(bone.getWorldQuaternion(new THREE.Quaternion()));
+  });
+}
+
+// ─────────────────────────────────────────────
+//  RENDER LOOP
+// ─────────────────────────────────────────────
+let lastTime = 0, frameCount = 0, fpsTime = 0;
+let totalVerts = 0;
+group.traverse(c => { if (c.isMesh && c.geometry) totalVerts += (c.geometry.attributes.position?.count || 0); });
+document.getElementById('stat-verts').textContent = totalVerts;
+document.getElementById('stat-bones').textContent = skeleton.bones.length;
+
+function resize() {
+  const wrap = canvas.parentElement;
+  const W = wrap.clientWidth;
+  const H = wrap.clientHeight || Math.max(400, window.innerHeight - 90);
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H;
+  camera.updateProjectionMatrix();
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Update bones so getWorldPosition works
+function updateSkeleton() {
+  rootBone.updateMatrixWorld(true);
+}
+
+(function animate(now = 0) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+  state.t += dt * state.speed;
+  state.frame++;
+
+  // FPS
+  frameCount++;
+  fpsTime += dt;
+  if (fpsTime >= 0.5) {
+    const fps = Math.round(frameCount / fpsTime);
+    document.getElementById('fps-label').textContent = `FPS: ${fps}`;
+    document.getElementById('stat-fps').textContent = fps;
+    document.getElementById('stat-frame').textContent = state.frame;
+    frameCount = 0; fpsTime = 0;
+  }
+
+  // Camera orbit
+  camTheta += (targetTheta - camTheta) * 0.08;
+  camPhi   += (targetPhi - camPhi) * 0.08;
+  camera.position.x = camRadius * Math.sin(camTheta) * Math.cos(camPhi);
+  camera.position.y = 1.5 + camRadius * Math.sin(camPhi);
+  camera.position.z = camRadius * Math.cos(camTheta) * Math.cos(camPhi);
+  camera.lookAt(0, 1.5, 0);
+
+  // Rim light pulse
+  rimLight.intensity = 2.5 + Math.sin(state.t * 0.8) * 0.5;
+
+  // Reset and apply animation
+  resetBones();
+  const t = state.t;
+  const amp = state.amp;
+
+  if (state.preset === 'idle')  animIdle(t, amp);
+  if (state.preset === 'walk')  animWalk(t, amp);
+  if (state.preset === 'run')   animRun(t, amp);
+  if (state.preset === 'jump')  animJump(t, amp, dt);
+  if (state.preset === 'wave')  animWave(t, amp);
+  if (state.preset === 'dance') animDance(t, amp);
+
+  updateSkeleton();
+  updateMeshParts();
+  if (state.skelVis) updateBoneLines();
+
+  renderer.render(scene, camera);
+})();
+
+// ─────────────────────────────────────────────
+//  UI HANDLERS
+// ─────────────────────────────────────────────
+window.setPreset = function(p) {
+  state.preset = p;
+  state.t = 0;
+  state.jumpActive = false;
+  state.jumpY = 0;
+  state.jumpVel = 0;
+  group.position.set(0, 0, 0);
+  ['idle','walk','run','jump','wave','dance'].forEach(id => {
+    document.getElementById('btn-'+id).classList.remove('active');
+  });
+  document.getElementById('btn-'+p).classList.add('active');
+  document.getElementById('anim-label').textContent = p.toUpperCase();
+  document.getElementById('code-block').innerHTML = codeSnippets[p] || '';
+};
+
+window.updateSpeed = function(v) {
+  state.speed = v / 10;
+  document.getElementById('speed-val').textContent = state.speed.toFixed(1) + '×';
+};
+
+window.updateBlend = function(v) {
+  state.blend = v / 100;
+  document.getElementById('blend-val').textContent = v + '%';
+  group.traverse(c => { if (c.isMesh) c.material.opacity = 0.2 + state.blend * 0.8; });
+};
+
+window.updateAmp = function(v) {
+  state.amp = v / 10;
+  document.getElementById('amp-val').textContent = state.amp.toFixed(1) + '×';
+};
+
+window.togglePhysics = function(key) {
+  const el = document.getElementById('tog-'+key);
+  const map = { spring: 'spring', osc: 'osc', skel: 'skelVis', grid: 'gridVis' };
+  const stateKey = map[key];
+  state[stateKey] = !state[stateKey];
+  el.classList.toggle('on', state[stateKey]);
+
+  if (key === 'grid') {
+    gridHelper.visible = state.gridVis;
+  }
+  if (key === 'skel') {
+    boneLines.forEach(({ line }) => { line.visible = state.skelVis; });
+  }
+};
+</script>
+</body>
+</html>

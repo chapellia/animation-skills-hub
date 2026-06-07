@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI-Animation — Motion Design Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400;500&display=swap');
+
+/* ════════════════════════════════════
+   TOKENS — Swiss/Industrial palette
+════════════════════════════════════ */
+:root {
+  --bg:       #f2f0ec;
+  --bg2:      #e8e5df;
+  --bg3:      #dedad2;
+  --ink:      #111009;
+  --ink2:     #3a3830;
+  --ink3:     #7a7770;
+  --red:      #d42b2b;
+  --red2:     #f03c3c;
+  --blue:     #1a4fd6;
+  --blue2:    #2b6af0;
+  --green:    #1a7a40;
+  --green2:   #22a855;
+  --amber:    #c47a00;
+  --border:   rgba(17,16,9,.1);
+  --border2:  rgba(17,16,9,.18);
+  --mono:     'IBM Plex Mono', monospace;
+  --sans:     'Barlow', sans-serif;
+  --cond:     'Barlow Condensed', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+/* ════════════════════════════════════
+   LAYOUT
+════════════════════════════════════ */
+.page-grid {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  min-height: 100vh;
+}
+
+/* ── NAV ── */
+.side-nav {
+  background: var(--ink);
+  color: var(--bg);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-brand {
+  padding: 1.5rem 1.25rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.nav-brand-num {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: rgba(242,240,236,.3);
+  letter-spacing: .12em;
+  margin-bottom: 4px;
+}
+.nav-brand-name {
+  font-family: var(--cond);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--bg);
+}
+.nav-brand-name span { color: var(--red2); }
+
+.nav-links { flex: 1; padding: .5rem 0; }
+.nav-section-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(242,240,236,.22);
+  padding: .8rem 1.25rem .25rem;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: .5rem 1.25rem;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(242,240,236,.5);
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  border-left: 2px solid transparent;
+  transition: color .15s, background .15s, border-color .15s;
+}
+.nav-link:hover { color: var(--bg); background: rgba(255,255,255,.05); }
+.nav-link.active { color: var(--bg); border-left-color: var(--red2); background: rgba(212,43,43,.1); }
+.nav-num { font-size: 9px; opacity: .4; width: 18px; flex-shrink: 0; }
+
+.nav-footer {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid rgba(255,255,255,.07);
+  font-family: var(--mono);
+  font-size: 9px;
+  color: rgba(242,240,236,.2);
+  letter-spacing: .05em;
+}
+
+/* ── MAIN ── */
+.main-area {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sec { display: none; }
+.sec.active { display: block; }
+
+/* ════════════════════════════════════
+   SECTION HEADER
+════════════════════════════════════ */
+.sec-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  padding: 2.5rem 2.5rem 1.75rem;
+  border-bottom: 2px solid var(--ink);
+  gap: 1rem;
+}
+.sec-head-left {}
+.sec-index {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: var(--ink3);
+  margin-bottom: .4rem;
+}
+.sec-head-title {
+  font-family: var(--cond);
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 900;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  line-height: .95;
+  color: var(--ink);
+}
+.sec-head-title .accent { color: var(--red); }
+.sec-head-desc {
+  margin-top: .6rem;
+  font-size: 13px;
+  color: var(--ink3);
+  font-family: var(--mono);
+  max-width: 480px;
+}
+.sec-head-badge {
+  font-family: var(--cond);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  white-space: nowrap;
+  align-self: flex-start;
+}
+
+/* ════════════════════════════════════
+   BODY
+════════════════════════════════════ */
+.sec-body { padding: 2rem 2.5rem 3rem; }
+
+.row-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: .85rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.subsec { margin-bottom: 2.5rem; }
+
+/* ════════════════════════════════════
+   CODE BLOCK
+════════════════════════════════════ */
+.code-block {
+  background: var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 1.5rem;
+}
+.cb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .6rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  background: rgba(255,255,255,.03);
+}
+.cb-dots { display: flex; gap: 5px; }
+.cbd { width: 9px; height: 9px; border-radius: 50%; }
+.cbd1 { background: #ff5f57; }
+.cbd2 { background: #febc2e; }
+.cbd3 { background: #28c840; }
+.cb-file {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: rgba(242,240,236,.3);
+  letter-spacing: .06em;
+}
+.cb-body {
+  padding: 1.25rem 1.5rem;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.9;
+  overflow-x: auto;
+  white-space: pre;
+  color: #9aacbc;
+}
+.ck { color: #c792ea; }
+.cs { color: #c3e88d; }
+.cn { color: #f78c6c; }
+.cc { color: #546e7a; font-style: italic; }
+.cp { color: #89ddff; }
+.cf { color: #82aaff; }
+.csel { color: #ffcb6b; }
+
+/* ════════════════════════════════════
+   ① TIMING — DURATION & CURVES
+════════════════════════════════════ */
+.timing-ruler {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.timing-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.timing-row:last-child { margin-bottom: 0; }
+.timing-cat {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink2);
+  width: 110px;
+  flex-shrink: 0;
+}
+.timing-track {
+  flex: 1;
+  height: 28px;
+  background: var(--bg3);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.timing-bar {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: none;
+}
+.timing-bar.animate {
+  transition: width var(--dur, .2s) var(--ease, ease-out);
+}
+.timing-ms {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  width: 40px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* curve visual */
+.curve-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+.curve-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1rem .75rem .75rem;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+  position: relative;
+  overflow: hidden;
+}
+.curve-card:hover { border-color: var(--border2); background: var(--bg3); }
+.curve-card.selected { border-color: var(--red); border-width: 2px; }
+.curve-name {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink2);
+  margin-bottom: 8px;
+}
+.curve-preview {
+  height: 50px;
+  position: relative;
+  overflow: hidden;
+}
+.curve-ball {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--red);
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  animation: curveBall var(--dur, 1.2s) var(--ease, ease-out) infinite alternate;
+}
+@keyframes curveBall {
+  from { left: 4px;  bottom: 4px; }
+  to   { left: calc(100% - 16px); bottom: calc(100% - 16px); }
+}
+.curve-formula {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--ink3);
+  margin-top: 6px;
+  word-break: break-all;
+}
+
+/* ════════════════════════════════════
+   ② PROPERTY PRIORITY
+════════════════════════════════════ */
+.prop-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.5rem;
+}
+.prop-table th {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  padding: .5rem .75rem;
+  text-align: left;
+  background: var(--bg2);
+  border-bottom: 2px solid var(--border2);
+}
+.prop-table td {
+  padding: .65rem .75rem;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.prop-table tr:last-child td { border-bottom: none; }
+.prop-table tr:hover td { background: var(--bg2); }
+.prop-name {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+.perf-bar-wrap {
+  width: 120px;
+  height: 8px;
+  background: var(--bg3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.perf-bar { height: 100%; border-radius: 2px; }
+.perf-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 2px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* ── LIVE PROP DEMO ── */
+.prop-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+.prop-demo-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.prop-stage {
+  width: 100%;
+  height: 80px;
+  background: var(--bg3);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.prop-block {
+  width: 40px; height: 40px;
+  border-radius: 4px;
+  background: var(--red);
+}
+.prop-block.good {
+  animation: propGood 1.8s ease-in-out infinite alternate;
+}
+.prop-block.bad {
+  animation: propBad 1.8s ease-in-out infinite alternate;
+}
+@keyframes propGood { from { transform: translateX(-20px) scale(.8); opacity: .4; } to { transform: translateX(20px) scale(1.1); opacity: 1; } }
+@keyframes propBad  { from { width: 30px; margin-left: 5px; background: #c8bfb0; } to { width: 50px; margin-left: 45px; background: var(--red); } }
+
+.prop-label-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.prop-verdict {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px;
+  flex-shrink: 0;
+}
+.verdict-good { background: #dcfce7; color: #166534; }
+.verdict-bad  { background: #fee2e2; color: #991b1b; }
+
+/* ════════════════════════════════════
+   ③ UX PATTERNS
+════════════════════════════════════ */
+.pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin-bottom: 2rem;
+}
+.pat-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 1px 8px rgba(17,16,9,.05);
+}
+.pat-stage {
+  height: 140px;
+  background: var(--bg2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.pat-foot {
+  padding: .75rem 1rem;
+  border-top: 1px solid var(--border);
+}
+.pat-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+.pat-rule { font-size: 11px; color: var(--ink3); font-family: var(--mono); margin-top: 2px; }
+
+/* Toast notification */
+.toast-demo { width: 200px; position: relative; }
+.toast {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-family: var(--mono);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translateY(40px);
+  opacity: 0;
+  transition: transform .35s cubic-bezier(.34,1.3,.64,1), opacity .3s ease;
+  box-shadow: 0 4px 16px rgba(0,0,0,.25);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-icon { font-size: 14px; }
+.toast-trigger {
+  font-size: 11px;
+  font-family: var(--mono);
+  padding: 5px 12px;
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+  color: var(--ink2);
+  margin-bottom: 8px;
+  display: block;
+  width: 100%;
+  text-align: center;
+  transition: all .15s;
+}
+.toast-trigger:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Modal */
+.modal-wrap {
+  position: relative;
+  width: 200px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay {
+  position: absolute; inset: 0;
+  background: rgba(17,16,9,.4);
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity .3s ease;
+  pointer-events: none;
+}
+.modal-box {
+  position: absolute;
+  width: 140px;
+  background: #fff;
+  border-radius: 6px;
+  padding: 12px;
+  transform: scale(.88) translateY(8px);
+  opacity: 0;
+  transition: transform .35s cubic-bezier(.34,1.3,.64,1), opacity .25s ease;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,.15);
+  z-index: 2;
+}
+.modal-box.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: auto; }
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal-title { font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.modal-body  { font-size: 10px; color: var(--ink3); font-family: var(--mono); margin-bottom: 10px; }
+.modal-btns  { display: flex; gap: 4px; }
+.modal-btn {
+  flex: 1; padding: 4px; border: none; border-radius: 3px;
+  font-size: 10px; font-family: var(--mono); cursor: pointer;
+}
+.modal-btn.primary { background: var(--ink); color: var(--bg); }
+.modal-btn.ghost   { background: var(--bg2); color: var(--ink2); }
+.modal-open-btn {
+  font-size: 11px; font-family: var(--mono);
+  padding: 5px 12px; border: 1px solid var(--border2);
+  border-radius: 3px; background: none; cursor: pointer;
+  color: var(--ink2); transition: all .15s;
+}
+.modal-open-btn:hover { background: var(--ink); color: var(--bg); }
+
+/* Dropdown */
+.dropdown-wrap { position: relative; width: 160px; }
+.dd-trigger {
+  width: 100%;
+  padding: 7px 10px;
+  background: #fff;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  font-size: 12px;
+  font-family: var(--mono);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink);
+  transition: border-color .2s;
+}
+.dd-trigger:hover { border-color: var(--blue); }
+.dd-arrow {
+  transition: transform .25s cubic-bezier(.34,1.3,.64,1);
+  font-size: 10px;
+}
+.dd-trigger.open .dd-arrow { transform: rotate(180deg); }
+.dd-menu {
+  position: absolute;
+  top: calc(100% + 4px); left: 0; right: 0;
+  background: #fff;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: max-height .3s ease, opacity .25s ease, transform .3s cubic-bezier(.34,1.3,.64,1);
+  box-shadow: 0 4px 16px rgba(0,0,0,.1);
+  z-index: 10;
+}
+.dd-menu.open { max-height: 200px; opacity: 1; transform: translateY(0); }
+.dd-item {
+  padding: 7px 10px;
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--ink2);
+  cursor: pointer;
+  transition: background .15s;
+  border-bottom: 1px solid var(--border);
+}
+.dd-item:last-child { border-bottom: none; }
+.dd-item:hover { background: var(--bg2); color: var(--ink); }
+
+/* Accordion */
+.accordion { width: 200px; }
+.acc-item {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  margin-bottom: 4px;
+  overflow: hidden;
+  background: #fff;
+}
+.acc-head {
+  padding: 8px 10px;
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background .15s;
+  user-select: none;
+}
+.acc-head:hover { background: var(--bg2); }
+.acc-arrow {
+  font-size: 9px;
+  transition: transform .3s cubic-bezier(.34,1.3,.64,1);
+  color: var(--ink3);
+}
+.acc-item.open .acc-arrow { transform: rotate(180deg); color: var(--red); }
+.acc-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .35s cubic-bezier(.77,0,.175,1);
+}
+.acc-body.open { max-height: 80px; }
+.acc-content {
+  padding: 6px 10px 8px;
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--ink3);
+  border-top: 1px solid var(--border);
+}
+
+/* Tabs with indicator */
+.tab-demo { width: 100%; }
+.tab-row {
+  display: flex;
+  border-bottom: 1px solid var(--border2);
+  position: relative;
+  margin-bottom: 0;
+}
+.tab-item {
+  padding: 7px 12px;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--ink3);
+  cursor: pointer;
+  position: relative;
+  transition: color .2s;
+  user-select: none;
+}
+.tab-item:hover { color: var(--ink); }
+.tab-item.active { color: var(--ink); }
+.tab-indicator {
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  background: var(--red);
+  transition: left .3s cubic-bezier(.77,0,.175,1), width .3s cubic-bezier(.77,0,.175,1);
+}
+.tab-content-area {
+  padding: 10px 0;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--ink3);
+  min-height: 36px;
+}
+
+/* Tooltip */
+.tooltip-demo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tt-target {
+  padding: 8px 16px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  font-size: 11px;
+  font-family: var(--mono);
+  cursor: pointer;
+  color: var(--ink2);
+  transition: background .15s;
+}
+.tt-target:hover { background: var(--ink); color: var(--bg); }
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 4px 10px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-family: var(--mono);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .25s cubic-bezier(.34,1.3,.64,1);
+}
+.tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%; left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: var(--ink);
+}
+.tooltip-demo:hover .tooltip { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ════════════════════════════════════
+   ④ ACCESSIBILITY
+════════════════════════════════════ */
+.a11y-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 2rem;
+}
+.a11y-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1rem;
+}
+.a11y-title {
+  font-family: var(--cond);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.a11y-body {
+  font-size: 12px;
+  color: var(--ink2);
+  line-height: 1.55;
+  margin-bottom: 10px;
+}
+.a11y-tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 2px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* reduced-motion demo */
+.rm-box {
+  width: 48px; height: 48px;
+  border-radius: 4px;
+  background: var(--red);
+  margin: .5rem 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rm-box { animation: rmSpin 2s linear infinite; }
+}
+@keyframes rmSpin { to { transform: rotate(360deg); } }
+
+/* focus ring demo */
+.focus-btn {
+  padding: 8px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  color: var(--ink);
+  outline: none;
+  transition: box-shadow .2s ease;
+  margin: .5rem 0;
+}
+.focus-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(26,79,214,.4);
+  border-color: var(--blue);
+}
+
+/* ════════════════════════════════════
+   ⑤ MOTION SYSTEM — CHEATSHEET
+════════════════════════════════════ */
+.cheatsheet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+.cs-block {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.cs-block-head {
+  background: var(--ink);
+  color: var(--bg);
+  padding: .6rem 1rem;
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.cs-block-body {
+  padding: .85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cs-label {
+  font-size: 11px;
+  color: var(--ink2);
+  font-family: var(--mono);
+}
+.cs-val {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink);
+  font-family: var(--mono);
+  text-align: right;
+}
+.cs-pill {
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+/* speed scale */
+.speed-scale {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.speed-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 50px 100px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.speed-row:last-child { margin-bottom: 0; }
+.speed-name { font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--ink2); }
+.speed-track { height: 6px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+.speed-fill  { height: 100%; border-radius: 2px; }
+.speed-ms    { font-family: var(--mono); font-size: 10px; color: var(--ink3); text-align: right; }
+.speed-use   { font-family: var(--mono); font-size: 9px; color: var(--ink3); }
+
+/* ── DO / DON'T ── */
+.dd-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.dd-col { }
+.dd-head {
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 2px;
+}
+.dd-head.do   { background: #dcfce7; color: #14532d; }
+.dd-head.dont { background: #fee2e2; color: #7f1d1d; }
+.dd-item {
+  display: flex;
+  gap: 8px;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--ink2);
+  border-bottom: 1px solid var(--border);
+  line-height: 1.4;
+  align-items: flex-start;
+}
+.dd-item:last-child { border-bottom: none; }
+.dd-icon { flex-shrink: 0; font-size: 11px; }
+
+/* ════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════ */
+@media (max-width: 768px) {
+  .page-grid { grid-template-columns: 1fr; }
+  .side-nav { height: auto; position: static; flex-direction: row; flex-wrap: wrap; }
+  .nav-brand { padding: .75rem 1rem; }
+  .nav-brand-name { font-size: 14px; }
+  .nav-links { display: flex; flex-wrap: wrap; padding: .3rem; }
+  .nav-section-label { display: none; }
+  .nav-link { width: auto; border-left: none; border-bottom: 2px solid transparent; padding: .35rem .75rem; font-size: 10px; border-radius: 0; }
+  .nav-link.active { border-bottom-color: var(--red2); border-left: none; }
+  .nav-num { display: none; }
+  .nav-footer { display: none; }
+  .sec-head { grid-template-columns: 1fr; padding: 1.25rem; }
+  .sec-body { padding: 1.25rem; }
+  .cheatsheet { grid-template-columns: 1fr; }
+  .dd-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-grid">
+
+  <!-- ══ SIDE NAV ══ -->
+  <nav class="side-nav">
+    <div class="nav-brand">
+      <div class="nav-brand-num">// v3.2.1</div>
+      <div class="nav-brand-name">UI<span>—</span>Animation</div>
+    </div>
+    <div class="nav-links">
+      <div class="nav-section-label">Guide</div>
+      <button class="nav-link active" onclick="showSec('timing', this)">
+        <span class="nav-num">01</span>Timing & Curves
+      </button>
+      <button class="nav-link" onclick="showSec('property', this)">
+        <span class="nav-num">02</span>Property Priority
+      </button>
+      <button class="nav-link" onclick="showSec('patterns', this)">
+        <span class="nav-num">03</span>UX Patterns
+      </button>
+      <button class="nav-link" onclick="showSec('a11y', this)">
+        <span class="nav-num">04</span>Accessibility
+      </button>
+      <button class="nav-link" onclick="showSec('system', this)">
+        <span class="nav-num">05</span>Motion System
+      </button>
+    </div>
+    <div class="nav-footer">
+      motion.design · ux-focused
+    </div>
+  </nav>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main-area">
+
+    <!-- ① TIMING -->
+    <section class="sec active" id="sec-timing">
+      <div class="sec-head">
+        <div class="sec-head-left">
+          <div class="sec-index">// 01 — timing & curves</div>
+          <h1 class="sec-head-title">TIMING<br><span class="accent">& CURVES</span></h1>
+          <p class="sec-head-desc">200–300ms untuk transisi standar — kurva ease-out untuk entry, ease-in untuk exit</p>
+        </div>
+        <div class="sec-head-badge">UX Standard</div>
+      </div>
+      <div class="sec-body">
+
+        <div class="subsec">
+          <div class="row-label">duration scale — klik untuk trigger</div>
+          <div class="timing-ruler">
+            <div class="timing-row">
+              <span class="timing-cat">hover/micro</span>
+              <div class="timing-track" onclick="triggerBar(this, '.08s', 'ease-out', '#1a4fd6')">
+                <div class="timing-bar" style="width:0%;background:#1a4fd6;color:#fff">80ms hover</div>
+              </div>
+              <span class="timing-ms">80ms</span>
+            </div>
+            <div class="timing-row">
+              <span class="timing-cat">btn / toggle</span>
+              <div class="timing-track" onclick="triggerBar(this, '.15s', 'ease-out', '#1a7a40')">
+                <div class="timing-bar" style="width:0%;background:#1a7a40;color:#fff">150ms btn</div>
+              </div>
+              <span class="timing-ms">150ms</span>
+            </div>
+            <div class="timing-row">
+              <span class="timing-cat">modal / slide</span>
+              <div class="timing-track" onclick="triggerBar(this, '.25s', 'cubic-bezier(.77,0,.175,1)', '#c47a00')">
+                <div class="timing-bar" style="width:0%;background:#c47a00;color:#fff">250ms modal</div>
+              </div>
+              <span class="timing-ms">250ms</span>
+            </div>
+            <div class="timing-row">
+              <span class="timing-cat">page transition</span>
+              <div class="timing-track" onclick="triggerBar(this, '.35s', 'cubic-bezier(.34,1.3,.64,1)', '#d42b2b')">
+                <div class="timing-bar" style="width:0%;background:#d42b2b;color:#fff">350ms page</div>
+              </div>
+              <span class="timing-ms">350ms</span>
+            </div>
+            <div class="timing-row">
+              <span class="timing-cat">TOO SLOW ✕</span>
+              <div class="timing-track" onclick="triggerBar(this, '.6s', 'ease', '#7a7770')">
+                <div class="timing-bar" style="width:0%;background:#7a7770;color:#fff">600ms — avoid</div>
+              </div>
+              <span class="timing-ms">600ms</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="subsec">
+          <div class="row-label">easing curves — klik untuk pilih</div>
+          <div class="curve-grid">
+            <div class="curve-card selected" onclick="selectCurve(this)" data-ease="ease-out" data-dur="1.2s">
+              <div class="curve-name">ease-out</div>
+              <div class="curve-preview"><div class="curve-ball" style="--ease:ease-out;--dur:1.2s"></div></div>
+              <div class="curve-formula">default masuk elemen baru</div>
+            </div>
+            <div class="curve-card" onclick="selectCurve(this)" data-ease="ease-in" data-dur="1.2s">
+              <div class="curve-name">ease-in</div>
+              <div class="curve-preview"><div class="curve-ball" style="--ease:ease-in;--dur:1.2s"></div></div>
+              <div class="curve-formula">untuk elemen yang keluar</div>
+            </div>
+            <div class="curve-card" onclick="selectCurve(this)" data-ease="ease-in-out" data-dur="1.2s">
+              <div class="curve-name">ease-in-out</div>
+              <div class="curve-preview"><div class="curve-ball" style="--ease:ease-in-out;--dur:1.2s"></div></div>
+              <div class="curve-formula">transisi dua arah / loop</div>
+            </div>
+            <div class="curve-card" onclick="selectCurve(this)" data-ease="cubic-bezier(.34,1.3,.64,1)" data-dur="1.2s">
+              <div class="curve-name">spring</div>
+              <div class="curve-preview"><div class="curve-ball" style="--ease:cubic-bezier(.34,1.3,.64,1);--dur:1.2s"></div></div>
+              <div class="curve-formula">overshoot — dialogs, cards</div>
+            </div>
+            <div class="curve-card" onclick="selectCurve(this)" data-ease="cubic-bezier(.77,0,.175,1)" data-dur="1.2s">
+              <div class="curve-name">snappy</div>
+              <div class="curve-preview"><div class="curve-ball" style="--ease:cubic-bezier(.77,0,.175,1);--dur:1.2s"></div></div>
+              <div class="curve-formula">cepat keluar lambat masuk</div>
+            </div>
+            <div class="curve-card" onclick="selectCurve(this)" data-ease="linear" data-dur="1.2s">
+              <div class="curve-name">linear</div>
+              <div class="curve-preview"><div class="curve-ball" style="--ease:linear;--dur:1.2s"></div></div>
+              <div class="curve-formula">loader & spinner saja</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="cb-head">
+            <div class="cb-dots"><span class="cbd cbd1"></span><span class="cbd cbd2"></span><span class="cbd cbd3"></span></div>
+            <span class="cb-file">timing-tokens.css</span>
+          </div>
+          <div class="cb-body"><span class="cc">/* ── Duration Tokens ── */</span>
+<span class="ck">:root</span> {
+  <span class="cp">--duration-micro</span>:  <span class="cn">80ms</span>;   <span class="cc">/* hover, tooltip */</span>
+  <span class="cp">--duration-fast</span>:   <span class="cn">150ms</span>;  <span class="cc">/* btn, toggle, badge */</span>
+  <span class="cp">--duration-base</span>:   <span class="cn">250ms</span>;  <span class="cc">/* modal, dropdown, slide */</span>
+  <span class="cp">--duration-slow</span>:   <span class="cn">350ms</span>;  <span class="cc">/* page transitions */</span>
+  <span class="cp">--duration-xslow</span>:  <span class="cn">500ms</span>;  <span class="cc">/* hero / onboarding — maks! */</span>
+}
+
+<span class="cc">/* ── Easing Tokens ── */</span>
+<span class="ck">:root</span> {
+  <span class="cp">--ease-out</span>:      <span class="cf">ease-out</span>;                              <span class="cc">/* entry */</span>
+  <span class="cp">--ease-in</span>:       <span class="cf">ease-in</span>;                               <span class="cc">/* exit */</span>
+  <span class="cp">--ease-spring</span>:   <span class="cf">cubic-bezier</span>(<span class="cn">.34, 1.3, .64, 1</span>);         <span class="cc">/* bounce */</span>
+  <span class="cp">--ease-snappy</span>:   <span class="cf">cubic-bezier</span>(<span class="cn">.77, 0, .175, 1</span>);           <span class="cc">/* crisp */</span>
+  <span class="cp">--ease-linear</span>:   <span class="cf">linear</span>;                                <span class="cc">/* spinner only */</span>
+}
+
+<span class="cc">/* ── Usage Pattern ── */</span>
+<span class="csel">.dialog-enter</span> {
+  <span class="cp">transition</span>:
+    <span class="cf">transform</span> <span class="cn">var(--duration-base)</span> <span class="cn">var(--ease-spring)</span>,
+    <span class="cf">opacity</span>   <span class="cn">var(--duration-fast)</span>  <span class="cn">var(--ease-out)</span>;
+}
+<span class="csel">.dialog-exit</span> {
+  <span class="cp">transition</span>:
+    <span class="cf">transform</span> <span class="cn">var(--duration-base)</span> <span class="cn">var(--ease-in)</span>,
+    <span class="cf">opacity</span>   <span class="cn">var(--duration-fast)</span>  <span class="cn">var(--ease-in)</span>;
+}</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ② PROPERTY PRIORITY -->
+    <section class="sec" id="sec-property">
+      <div class="sec-head">
+        <div class="sec-head-left">
+          <div class="sec-index">// 02 — property priority</div>
+          <h1 class="sec-head-title">PROPERTY<br><span class="accent">PRIORITY</span></h1>
+          <p class="sec-head-desc">Hanya animate transform & opacity — keduanya GPU-composited, tidak trigger layout reflow</p>
+        </div>
+        <div class="sec-head-badge">Performance</div>
+      </div>
+      <div class="sec-body">
+
+        <div class="subsec">
+          <div class="row-label">property performance table</div>
+          <table class="prop-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>GPU?</th>
+                <th>Performance</th>
+                <th>Reflow?</th>
+                <th>Use for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="prop-name" style="color:var(--green)">transform</span></td>
+                <td><span class="perf-badge" style="background:#dcfce7;color:#14532d">✓ GPU</span></td>
+                <td><div class="perf-bar-wrap"><div class="perf-bar" style="width:100%;background:var(--green)"></div></div></td>
+                <td><span class="perf-badge" style="background:#dcfce7;color:#14532d">NONE</span></td>
+                <td style="font-size:11px;font-family:var(--mono);color:var(--ink3)">move, scale, rotate</td>
+              </tr>
+              <tr>
+                <td><span class="prop-name" style="color:var(--green)">opacity</span></td>
+                <td><span class="perf-badge" style="background:#dcfce7;color:#14532d">✓ GPU</span></td>
+                <td><div class="perf-bar-wrap"><div class="perf-bar" style="width:95%;background:var(--green2)"></div></div></td>
+                <td><span class="perf-badge" style="background:#dcfce7;color:#14532d">NONE</span></td>
+                <td style="font-size:11px;font-family:var(--mono);color:var(--ink3)">fade in/out</td>
+              </tr>
+              <tr>
+                <td><span class="prop-name" style="color:var(--amber)">filter</span></td>
+                <td><span class="perf-badge" style="background:#fef9c3;color:#713f12">~ GPU</span></td>
+                <td><div class="perf-bar-wrap"><div class="perf-bar" style="width:65%;background:var(--amber)"></div></div></td>
+                <td><span class="perf-badge" style="background:#fef9c3;color:#713f12">PAINT</span></td>
+                <td style="font-size:11px;font-family:var(--mono);color:var(--ink3)">blur, brightness</td>
+              </tr>
+              <tr>
+                <td><span class="prop-name" style="color:var(--red)">width / height</span></td>
+                <td><span class="perf-badge" style="background:#fee2e2;color:#7f1d1d">✗ CPU</span></td>
+                <td><div class="perf-bar-wrap"><div class="perf-bar" style="width:20%;background:var(--red)"></div></div></td>
+                <td><span class="perf-badge" style="background:#fee2e2;color:#7f1d1d">LAYOUT</span></td>
+                <td style="font-size:11px;font-family:var(--mono);color:var(--ink3)">❌ pakai scaleX/Y</td>
+              </tr>
+              <tr>
+                <td><span class="prop-name" style="color:var(--red)">top / left</span></td>
+                <td><span class="perf-badge" style="background:#fee2e2;color:#7f1d1d">✗ CPU</span></td>
+                <td><div class="perf-bar-wrap"><div class="perf-bar" style="width:15%;background:var(--red2)"></div></div></td>
+                <td><span class="perf-badge" style="background:#fee2e2;color:#7f1d1d">LAYOUT</span></td>
+                <td style="font-size:11px;font-family:var(--mono);color:var(--ink3)">❌ pakai translate</td>
+              </tr>
+              <tr>
+                <td><span class="prop-name" style="color:var(--red)">margin / padding</span></td>
+                <td><span class="perf-badge" style="background:#fee2e2;color:#7f1d1d">✗ CPU</span></td>
+                <td><div class="perf-bar-wrap"><div class="perf-bar" style="width:10%;background:#991b1b"></div></div></td>
+                <td><span class="perf-badge" style="background:#fee2e2;color:#7f1d1d">LAYOUT</span></td>
+                <td style="font-size:11px;font-family:var(--mono);color:var(--ink3)">❌ hindari animate</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="subsec">
+          <div class="row-label">visual proof — lihat bedanya</div>
+          <div class="prop-demo-grid">
+            <div class="prop-demo-card">
+              <div class="prop-stage">
+                <div class="prop-block good"></div>
+              </div>
+              <div class="prop-label-row">
+                <div class="prop-verdict verdict-good">✓</div>
+                <span style="color:var(--green);font-weight:500">transform</span>
+              </div>
+              <span style="font-size:10px;font-family:var(--mono);color:var(--ink3)">smooth, 60fps</span>
+            </div>
+            <div class="prop-demo-card">
+              <div class="prop-stage">
+                <div class="prop-block bad"></div>
+              </div>
+              <div class="prop-label-row">
+                <div class="prop-verdict verdict-bad">✗</div>
+                <span style="color:var(--red);font-weight:500">width + margin</span>
+              </div>
+              <span style="font-size:10px;font-family:var(--mono);color:var(--ink3)">layout reflow!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="cb-head">
+            <div class="cb-dots"><span class="cbd cbd1"></span><span class="cbd cbd2"></span><span class="cbd cbd3"></span></div>
+            <span class="cb-file">property-best-practice.css</span>
+          </div>
+          <div class="cb-body"><span class="cc">/* ❌ JANGAN — trigger layout reflow */</span>
+<span class="csel">.bad-animation</span> {
+  <span class="cp">transition</span>: <span class="cf">width</span> <span class="cn">.3s</span> ease, <span class="cf">left</span> <span class="cn">.3s</span> ease;
+}
+<span class="csel">.bad-animation:hover</span> {
+  <span class="cp">width</span>:  <span class="cn">200px</span>;  <span class="cc">/* ❌ forces layout */</span>
+  <span class="cp">left</span>:   <span class="cn">20px</span>;   <span class="cc">/* ❌ forces layout */</span>
+  <span class="cp">margin</span>: <span class="cn">10px</span>;   <span class="cc">/* ❌ forces layout */</span>
+}
+
+<span class="cc">/* ✓ BENAR — GPU composited */</span>
+<span class="csel">.good-animation</span> {
+  <span class="cp">transition</span>:
+    <span class="cf">transform</span> <span class="cn">.3s</span> <span class="cf">cubic-bezier</span>(<span class="cn">.34,1.3,.64,1</span>),
+    <span class="cf">opacity</span>   <span class="cn">.2s</span> ease-out;
+  <span class="cp">will-change</span>: <span class="cf">transform</span>, <span class="cf">opacity</span>; <span class="cc">/* hint GPU */</span>
+}
+<span class="csel">.good-animation:hover</span> {
+  <span class="cp">transform</span>: <span class="cf">translateX</span>(<span class="cn">20px</span>) <span class="cf">scale</span>(<span class="cn">1.05</span>); <span class="cc">/* ✓ GPU */</span>
+  <span class="cp">opacity</span>:   <span class="cn">.85</span>;                            <span class="cc">/* ✓ GPU */</span>
+}
+
+<span class="cc">/* ✓ Collapse: height 0 → auto trick */</span>
+<span class="csel">.collapse</span> {
+  <span class="cp">overflow</span>: hidden;
+  <span class="cp">max-height</span>: <span class="cn">0</span>;
+  <span class="cc">/* max-height animatable, height:auto tidak */</span>
+  <span class="cp">transition</span>: <span class="cf">max-height</span> <span class="cn">.35s</span> <span class="cf">cubic-bezier</span>(<span class="cn">.77,0,.175,1</span>);
+}
+<span class="csel">.collapse.open</span> { <span class="cp">max-height</span>: <span class="cn">500px</span>; }</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ③ UX PATTERNS -->
+    <section class="sec" id="sec-patterns">
+      <div class="sec-head">
+        <div class="sec-head-left">
+          <div class="sec-index">// 03 — ux patterns</div>
+          <h1 class="sec-head-title">UX<br><span class="accent">PATTERNS</span></h1>
+          <p class="sec-head-desc">Komponen interaktif siap pakai — semua animasi purposeful dan berpusat pada pengguna</p>
+        </div>
+        <div class="sec-head-badge">Interactive</div>
+      </div>
+      <div class="sec-body">
+
+        <div class="subsec">
+          <div class="row-label">6 component patterns — semua interaktif</div>
+          <div class="pattern-grid">
+
+            <!-- Toast -->
+            <div class="pat-card">
+              <div class="pat-stage" style="flex-direction:column;gap:8px">
+                <button class="toast-trigger" onclick="showToast()">Show Toast</button>
+                <div class="toast" id="toastEl">
+                  <span class="toast-icon">✓</span>
+                  <span>Saved successfully!</span>
+                </div>
+              </div>
+              <div class="pat-foot">
+                <div class="pat-name">Toast Notification</div>
+                <div class="pat-rule">translateY + opacity · 350ms spring</div>
+              </div>
+            </div>
+
+            <!-- Modal -->
+            <div class="pat-card">
+              <div class="pat-stage">
+                <div class="modal-wrap">
+                  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+                  <div style="z-index:1">
+                    <button class="modal-open-btn" onclick="openModal()">Open Modal</button>
+                  </div>
+                  <div class="modal-box" id="modalBox">
+                    <div class="modal-title">Konfirmasi</div>
+                    <div class="modal-body">Yakin hapus data ini?</div>
+                    <div class="modal-btns">
+                      <button class="modal-btn primary" onclick="closeModal()">Ya</button>
+                      <button class="modal-btn ghost" onclick="closeModal()">Batal</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="pat-foot">
+                <div class="pat-name">Modal Dialog</div>
+                <div class="pat-rule">scale(.88→1) + overlay fade</div>
+              </div>
+            </div>
+
+            <!-- Dropdown -->
+            <div class="pat-card">
+              <div class="pat-stage">
+                <div class="dropdown-wrap">
+                  <button class="dd-trigger" id="ddTrigger" onclick="toggleDropdown()">
+                    <span>Select option</span>
+                    <span class="dd-arrow">▾</span>
+                  </button>
+                  <div class="dd-menu" id="ddMenu">
+                    <div class="dd-item" onclick="selectDd(this)">Design</div>
+                    <div class="dd-item" onclick="selectDd(this)">Development</div>
+                    <div class="dd-item" onclick="selectDd(this)">Animation</div>
+                    <div class="dd-item" onclick="selectDd(this)">Motion</div>
+                  </div>
+                </div>
+              </div>
+              <div class="pat-foot">
+                <div class="pat-name">Dropdown Menu</div>
+                <div class="pat-rule">max-height + translateY + arrow rotate</div>
+              </div>
+            </div>
+
+            <!-- Accordion -->
+            <div class="pat-card">
+              <div class="pat-stage">
+                <div class="accordion">
+                  <div class="acc-item open" onclick="toggleAcc(this)">
+                    <div class="acc-head">Duration <span class="acc-arrow">▾</span></div>
+                    <div class="acc-body open"><div class="acc-content">200–300ms untuk UI standar.</div></div>
+                  </div>
+                  <div class="acc-item" onclick="toggleAcc(this)">
+                    <div class="acc-head">Easing <span class="acc-arrow">▾</span></div>
+                    <div class="acc-body"><div class="acc-content">ease-out untuk entry, ease-in untuk exit.</div></div>
+                  </div>
+                  <div class="acc-item" onclick="toggleAcc(this)">
+                    <div class="acc-head">Properties <span class="acc-arrow">▾</span></div>
+                    <div class="acc-body"><div class="acc-content">Hanya transform dan opacity!</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="pat-foot">
+                <div class="pat-name">Accordion</div>
+                <div class="pat-rule">max-height collapse · arrow rotate spring</div>
+              </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="pat-card">
+              <div class="pat-stage" style="align-items:flex-start;padding:1rem">
+                <div class="tab-demo">
+                  <div class="tab-row" id="tabRow">
+                    <div class="tab-item active" onclick="selectTab(this, 0)">Entry</div>
+                    <div class="tab-item" onclick="selectTab(this, 1)">Exit</div>
+                    <div class="tab-item" onclick="selectTab(this, 2)">Loop</div>
+                    <div class="tab-indicator" id="tabIndicator"></div>
+                  </div>
+                  <div class="tab-content-area" id="tabContent">Masuk: ease-out, cepat settle</div>
+                </div>
+              </div>
+              <div class="pat-foot">
+                <div class="pat-name">Tabs + Indicator</div>
+                <div class="pat-rule">sliding indicator · left + width transition</div>
+              </div>
+            </div>
+
+            <!-- Tooltip -->
+            <div class="pat-card">
+              <div class="pat-stage">
+                <div class="tooltip-demo">
+                  <button class="tt-target">Hover me</button>
+                  <div class="tooltip">200ms ease-out · translateY</div>
+                </div>
+              </div>
+              <div class="pat-foot">
+                <div class="pat-name">Tooltip</div>
+                <div class="pat-rule">translateY(-4→0) + opacity · hover trigger</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="cb-head">
+            <div class="cb-dots"><span class="cbd cbd1"></span><span class="cbd cbd2"></span><span class="cbd cbd3"></span></div>
+            <span class="cb-file">ux-patterns.css</span>
+          </div>
+          <div class="cb-body"><span class="cc">/* ① Toast — slide up from bottom */</span>
+<span class="csel">.toast</span> {
+  <span class="cp">transform</span>: <span class="cf">translateY</span>(<span class="cn">40px</span>); <span class="cp">opacity</span>: <span class="cn">0</span>;
+  <span class="cp">transition</span>:
+    <span class="cf">transform</span> <span class="cn">.35s</span> <span class="cf">cubic-bezier</span>(<span class="cn">.34,1.3,.64,1</span>),
+    <span class="cf">opacity</span>   <span class="cn">.3s</span>  ease-out;
+}
+<span class="csel">.toast.show</span> { <span class="cp">transform</span>: <span class="cf">translateY</span>(<span class="cn">0</span>); <span class="cp">opacity</span>: <span class="cn">1</span>; }
+
+<span class="cc">/* ② Modal — scale + fade */</span>
+<span class="csel">.modal</span> {
+  <span class="cp">transform</span>: <span class="cf">scale</span>(<span class="cn">.88</span>) <span class="cf">translateY</span>(<span class="cn">8px</span>);
+  <span class="cp">opacity</span>: <span class="cn">0</span>;
+  <span class="cp">transition</span>:
+    <span class="cf">transform</span> <span class="cn">.35s</span> <span class="cf">cubic-bezier</span>(<span class="cn">.34,1.3,.64,1</span>),
+    <span class="cf">opacity</span>   <span class="cn">.25s</span> ease;
+}
+<span class="csel">.modal.open</span> {
+  <span class="cp">transform</span>: <span class="cf">scale</span>(<span class="cn">1</span>) <span class="cf">translateY</span>(<span class="cn">0</span>);
+  <span class="cp">opacity</span>: <span class="cn">1</span>;
+}
+
+<span class="cc">/* ③ Dropdown — max-height collapse */</span>
+<span class="csel">.dropdown-menu</span> {
+  <span class="cp">max-height</span>: <span class="cn">0</span>; <span class="cp">opacity</span>: <span class="cn">0</span>;
+  <span class="cp">transform</span>: <span class="cf">translateY</span>(<span class="cn">-6px</span>);
+  <span class="cp">transition</span>:
+    <span class="cf">max-height</span> <span class="cn">.3s</span>  ease,
+    <span class="cf">opacity</span>    <span class="cn">.25s</span> ease,
+    <span class="cf">transform</span>  <span class="cn">.3s</span>  <span class="cf">cubic-bezier</span>(<span class="cn">.34,1.3,.64,1</span>);
+}
+<span class="csel">.dropdown-menu.open</span> {
+  <span class="cp">max-height</span>: <span class="cn">200px</span>; <span class="cp">opacity</span>: <span class="cn">1</span>;
+  <span class="cp">transform</span>: <span class="cf">translateY</span>(<span class="cn">0</span>);
+}
+
+<span class="cc">/* ④ Tab indicator — sliding underline */</span>
+<span class="csel">.indicator</span> {
+  <span class="cp">position</span>: absolute; <span class="cp">bottom</span>: <span class="cn">-1px</span>; <span class="cp">height</span>: <span class="cn">2px</span>;
+  <span class="cp">background</span>: <span class="cn">var(--red)</span>;
+  <span class="cp">transition</span>:
+    <span class="cf">left</span>  <span class="cn">.3s</span> <span class="cf">cubic-bezier</span>(<span class="cn">.77,0,.175,1</span>),
+    <span class="cf">width</span> <span class="cn">.3s</span> <span class="cf">cubic-bezier</span>(<span class="cn">.77,0,.175,1</span>);
+}</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ④ ACCESSIBILITY -->
+    <section class="sec" id="sec-a11y">
+      <div class="sec-head">
+        <div class="sec-head-left">
+          <div class="sec-index">// 04 — accessibility</div>
+          <h1 class="sec-head-title">ACCES<span class="accent">SIBILITY</span></h1>
+          <p class="sec-head-desc">prefers-reduced-motion wajib — tidak semua pengguna nyaman dengan animasi</p>
+        </div>
+        <div class="sec-head-badge">A11Y Required</div>
+      </div>
+      <div class="sec-body">
+
+        <div class="subsec">
+          <div class="row-label">empat prinsip aksesibilitas animasi</div>
+          <div class="a11y-grid">
+
+            <div class="a11y-card">
+              <div class="a11y-title">Reduced Motion</div>
+              <div class="a11y-body">Selalu sertakan <code style="background:var(--bg3);padding:1px 5px;border-radius:2px;font-family:var(--mono);font-size:11px">prefers-reduced-motion</code>. Ganti animasi dengan instant state change untuk pengguna yang sensitif terhadap gerakan.</div>
+              <div class="rm-box" id="rmBox"></div>
+              <span class="a11y-tag" style="background:#dcfce7;color:#14532d">✓ WAJIB</span>
+            </div>
+
+            <div class="a11y-card">
+              <div class="a11y-title">Focus Ring</div>
+              <div class="a11y-body">Jangan hilangkan outline focus. Gunakan <code style="background:var(--bg3);padding:1px 5px;border-radius:2px;font-family:var(--mono);font-size:11px">:focus-visible</code> — muncul saat keyboard navigation, tidak saat klik mouse.</div>
+              <button class="focus-btn">Tab ke sini →</button>
+              <span class="a11y-tag" style="background:#dcfce7;color:#14532d">✓ WAJIB</span>
+            </div>
+
+            <div class="a11y-card">
+              <div class="a11y-title">Duration Limit</div>
+              <div class="a11y-body">Animasi lebih dari 500ms terasa lambat dan mengganggu. Untuk elemen yang sering digunakan, kurangi durasi. Jangan pernah buat loop infinite yang tidak bisa dihentikan.</div>
+              <div style="margin:.5rem 0">
+                <div style="font-family:var(--mono);font-size:10px;color:var(--green)">✓ &lt;300ms — terasa cepat</div>
+                <div style="font-family:var(--mono);font-size:10px;color:var(--amber);margin:3px 0">~ 300–500ms — masih ok</div>
+                <div style="font-family:var(--mono);font-size:10px;color:var(--red)">✗ &gt;500ms — terlalu lambat</div>
+              </div>
+              <span class="a11y-tag" style="background:#fef9c3;color:#713f12">~ GUIDELINE</span>
+            </div>
+
+            <div class="a11y-card">
+              <div class="a11y-title">Purpose First</div>
+              <div class="a11y-body">Setiap animasi harus punya alasan: mengarahkan perhatian, menjelaskan perubahan state, atau memberikan feedback. Animasi dekoratif murni boleh dihilangkan saat reduced-motion aktif.</div>
+              <div style="margin:.5rem 0;display:flex;flex-direction:column;gap:4px">
+                <div style="font-family:var(--mono);font-size:10px;color:var(--green)">✓ State feedback</div>
+                <div style="font-family:var(--mono);font-size:10px;color:var(--green)">✓ Navigation context</div>
+                <div style="font-family:var(--mono);font-size:10px;color:var(--red)">✗ Decoration saja</div>
+              </div>
+              <span class="a11y-tag" style="background:#dcfce7;color:#14532d">✓ PRINSIP</span>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="cb-head">
+            <div class="cb-dots"><span class="cbd cbd1"></span><span class="cbd cbd2"></span><span class="cbd cbd3"></span></div>
+            <span class="cb-file">accessibility.css</span>
+          </div>
+          <div class="cb-body"><span class="cc">/* ① prefers-reduced-motion — WAJIB di semua proyek */</span>
+<span class="ck">@media</span> (<span class="cp">prefers-reduced-motion</span>: <span class="cf">reduce</span>) {
+  <span class="csel">*, *::before, *::after</span> {
+    <span class="cp">animation-duration</span>:   <span class="cn">.01ms</span> <span class="ck">!important</span>;
+    <span class="cp">animation-iteration-count</span>: <span class="cn">1</span> <span class="ck">!important</span>;
+    <span class="cp">transition-duration</span>:  <span class="cn">.01ms</span> <span class="ck">!important</span>;
+    <span class="cp">scroll-behavior</span>:      <span class="cf">auto</span>  <span class="ck">!important</span>;
+  }
+}
+
+<span class="cc">/* ② :focus-visible — keyboard nav, bukan mouse */</span>
+<span class="csel">.btn:focus-visible</span> {
+  <span class="cp">outline</span>: <span class="cn">none</span>;
+  <span class="cp">box-shadow</span>: <span class="cn">0 0 0 3px</span> <span class="cf">rgba</span>(<span class="cn">26, 79, 214, .4</span>);
+  <span class="cp">border-color</span>: <span class="cn">var(--blue)</span>;
+  <span class="cp">transition</span>: <span class="cf">box-shadow</span> <span class="cn">.2s</span> ease; <span class="cc">/* animate ring in */</span>
+}
+
+<span class="cc">/* ③ Alternatif untuk no-preference — full animation */</span>
+<span class="ck">@media</span> (<span class="cp">prefers-reduced-motion</span>: <span class="cf">no-preference</span>) {
+  <span class="csel">.hero-element</span> {
+    <span class="cp">animation</span>: <span class="cf">heroFloat</span> <span class="cn">3s</span> ease-in-out infinite alternate;
+  }
+}
+
+<span class="cc">/* ④ JavaScript check */</span>
+<span class="cc">// const prefersReduced =
+//   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// if (!prefersReduced) { runAnimation(); }</span></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ⑤ MOTION SYSTEM -->
+    <section class="sec" id="sec-system">
+      <div class="sec-head">
+        <div class="sec-head-left">
+          <div class="sec-index">// 05 — motion system</div>
+          <h1 class="sec-head-title">MOTION<br><span class="accent">SYSTEM</span></h1>
+          <p class="sec-head-desc">Design tokens lengkap untuk motion — konsisten di seluruh produk</p>
+        </div>
+        <div class="sec-head-badge">Design System</div>
+      </div>
+      <div class="sec-body">
+
+        <div class="subsec">
+          <div class="row-label">speed scale reference</div>
+          <div class="speed-scale">
+            <div class="speed-row">
+              <span class="speed-name">instant</span>
+              <div class="speed-track"><div class="speed-fill" style="width:2%;background:var(--blue)"></div></div>
+              <span class="speed-ms">0ms</span>
+              <span class="speed-use">state yang tidak perlu animasi</span>
+            </div>
+            <div class="speed-row">
+              <span class="speed-name">micro</span>
+              <div class="speed-track"><div class="speed-fill" style="width:8%;background:var(--green)"></div></div>
+              <span class="speed-ms">80ms</span>
+              <span class="speed-use">hover, tooltip, icon</span>
+            </div>
+            <div class="speed-row">
+              <span class="speed-name">fast</span>
+              <div class="speed-track"><div class="speed-fill" style="width:15%;background:var(--green2)"></div></div>
+              <span class="speed-ms">150ms</span>
+              <span class="speed-use">button, badge, chip</span>
+            </div>
+            <div class="speed-row">
+              <span class="speed-name">base</span>
+              <div class="speed-track"><div class="speed-fill" style="width:25%;background:var(--amber)"></div></div>
+              <span class="speed-ms">250ms</span>
+              <span class="speed-use">panel, modal, slide</span>
+            </div>
+            <div class="speed-row">
+              <span class="speed-name">slow</span>
+              <div class="speed-track"><div class="speed-fill" style="width:35%;background:var(--amber)"></div></div>
+              <span class="speed-ms">350ms</span>
+              <span class="speed-use">page transition, hero</span>
+            </div>
+            <div class="speed-row">
+              <span class="speed-name">x-slow</span>
+              <div class="speed-track"><div class="speed-fill" style="width:50%;background:var(--red)"></div></div>
+              <span class="speed-ms">500ms</span>
+              <span class="speed-use">onboarding — maksimum!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="subsec">
+          <div class="row-label">motion tokens — copy & paste</div>
+          <div class="cheatsheet">
+            <div class="cs-block">
+              <div class="cs-block-head">Duration Tokens</div>
+              <div class="cs-block-body">
+                <div class="cs-row"><span class="cs-label">--dur-micro</span>  <span class="cs-val">80ms</span></div>
+                <div class="cs-row"><span class="cs-label">--dur-fast</span>   <span class="cs-val">150ms</span></div>
+                <div class="cs-row"><span class="cs-label">--dur-base</span>   <span class="cs-val">250ms</span></div>
+                <div class="cs-row"><span class="cs-label">--dur-slow</span>   <span class="cs-val">350ms</span></div>
+                <div class="cs-row"><span class="cs-label">--dur-xslow</span>  <span class="cs-val">500ms</span></div>
+              </div>
+            </div>
+            <div class="cs-block">
+              <div class="cs-block-head">Easing Tokens</div>
+              <div class="cs-block-body">
+                <div class="cs-row"><span class="cs-label">--ease-out</span>    <span class="cs-val" style="font-size:9px">ease-out</span></div>
+                <div class="cs-row"><span class="cs-label">--ease-in</span>     <span class="cs-val" style="font-size:9px">ease-in</span></div>
+                <div class="cs-row"><span class="cs-label">--ease-spring</span> <span class="cs-val" style="font-size:9px">cb(.34,1.3,.64,1)</span></div>
+                <div class="cs-row"><span class="cs-label">--ease-snappy</span> <span class="cs-val" style="font-size:9px">cb(.77,0,.175,1)</span></div>
+                <div class="cs-row"><span class="cs-label">--ease-linear</span> <span class="cs-val" style="font-size:9px">linear</span></div>
+              </div>
+            </div>
+            <div class="cs-block">
+              <div class="cs-block-head">Property Priority</div>
+              <div class="cs-block-body">
+                <div class="cs-row"><span class="cs-label">transform</span>  <span class="cs-pill" style="background:#dcfce7;color:#14532d">GPU ✓</span></div>
+                <div class="cs-row"><span class="cs-label">opacity</span>    <span class="cs-pill" style="background:#dcfce7;color:#14532d">GPU ✓</span></div>
+                <div class="cs-row"><span class="cs-label">filter</span>     <span class="cs-pill" style="background:#fef9c3;color:#713f12">PAINT ~</span></div>
+                <div class="cs-row"><span class="cs-label">width/height</span><span class="cs-pill" style="background:#fee2e2;color:#7f1d1d">LAYOUT ✗</span></div>
+                <div class="cs-row"><span class="cs-label">top/left</span>  <span class="cs-pill" style="background:#fee2e2;color:#7f1d1d">LAYOUT ✗</span></div>
+              </div>
+            </div>
+            <div class="cs-block">
+              <div class="cs-block-head">Context Rules</div>
+              <div class="cs-block-body">
+                <div class="cs-row"><span class="cs-label">entry</span>      <span class="cs-val" style="font-size:9px">ease-out + slide</span></div>
+                <div class="cs-row"><span class="cs-label">exit</span>       <span class="cs-val" style="font-size:9px">ease-in + fast</span></div>
+                <div class="cs-row"><span class="cs-label">feedback</span>   <span class="cs-val" style="font-size:9px">spring overshoot</span></div>
+                <div class="cs-row"><span class="cs-label">loader</span>     <span class="cs-val" style="font-size:9px">linear infinite</span></div>
+                <div class="cs-row"><span class="cs-label">page</span>       <span class="cs-val" style="font-size:9px">snappy 350ms</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subsec">
+          <div class="row-label">do / don't</div>
+          <div class="dd-grid">
+            <div class="dd-col">
+              <div class="dd-head do">✓ Do</div>
+              <div class="dd-item"><span class="dd-icon" style="color:var(--green)">✓</span>Animate hanya transform & opacity</div>
+              <div class="dd-item"><span class="dd-icon" style="color:var(--green)">✓</span>Gunakan ease-out untuk elemen masuk</div>
+              <div class="dd-item"><span class="dd-icon" style="color:var(--green)">✓</span>Sertakan prefers-reduced-motion</div>
+              <div class="dd-item"><span class="dd-icon" style="color:var(--green)">✓</span>Terapkan will-change dengan bijak</div>
+              <div class="dd-item"><span class="dd-icon" style="color:var(--green)">✓</span>Entry lebih lambat dari exit</div>
+              <div class="dd-item"><span class="dd-icon" style="color:var(--green)">✓</span>Jaga durasi di bawah 350ms untuk UI</div>
+            </div>
+            <div class="dd-col">
+              <div class="dd-head dont">✗ Don't</div>
+              <div class="dd-item"><span class="dd-icon" style="color:var(--red)">✗</span>Animate width, height, margin, padding</div>
+              <div class="dd-item"><span class="dd-icon" style="color:var(--red)">✗</span>Gunakan linear untuk UI transitions</div>
+              <div class="dd-item"><span class="dd-icon" style="color:var(--red)">✗</span>Lupakan aksesibilitas (reduced-motion)</div>
+              <div class="dd-item"><span class="dd-icon" style="color:var(--red)">✗</span>Over-animate setiap elemen di halaman</div>
+              <div class="dd-item"><span class="dd-icon" style="color:var(--red)">✗</span>Loop infinite tanpa kontrol pengguna</div>
+              <div class="dd-item"><span class="dd-icon" style="color:var(--red)">✗</span>Durasi lebih dari 500ms untuk UI biasa</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="cb-head">
+            <div class="cb-dots"><span class="cbd cbd1"></span><span class="cbd cbd2"></span><span class="cbd cbd3"></span></div>
+            <span class="cb-file">motion-system.css</span>
+          </div>
+          <div class="cb-body"><span class="cc">/* ════ MOTION SYSTEM — full token set ════ */</span>
+<span class="ck">:root</span> {
+  <span class="cc">/* Duration */</span>
+  <span class="cp">--dur-micro</span>:  <span class="cn">80ms</span>;
+  <span class="cp">--dur-fast</span>:   <span class="cn">150ms</span>;
+  <span class="cp">--dur-base</span>:   <span class="cn">250ms</span>;
+  <span class="cp">--dur-slow</span>:   <span class="cn">350ms</span>;
+  <span class="cp">--dur-xslow</span>:  <span class="cn">500ms</span>;
+
+  <span class="cc">/* Easing */</span>
+  <span class="cp">--ease-out</span>:    ease-out;
+  <span class="cp">--ease-in</span>:     ease-in;
+  <span class="cp">--ease-spring</span>: <span class="cf">cubic-bezier</span>(<span class="cn">.34, 1.3, .64, 1</span>);
+  <span class="cp">--ease-snappy</span>: <span class="cf">cubic-bezier</span>(<span class="cn">.77, 0, .175, 1</span>);
+  <span class="cp">--ease-linear</span>: linear;
+}
+
+<span class="cc">/* ── Component mixins ── */</span>
+<span class="cc">/* Enter: slide up + fade */</span>
+<span class="csel">[data-enter]</span> {
+  <span class="cp">animation</span>: <span class="cf">enterAnim</span>
+    <span class="cn">var(--dur-base)</span> <span class="cn">var(--ease-spring)</span> both;
+}
+<span class="ck">@keyframes</span> <span class="cf">enterAnim</span> {
+  <span class="csel">from</span> {
+    <span class="cp">opacity</span>:   <span class="cn">0</span>;
+    <span class="cp">transform</span>: <span class="cf">translateY</span>(<span class="cn">12px</span>) <span class="cf">scale</span>(<span class="cn">.96</span>);
+  }
+}
+
+<span class="cc">/* Exit: slide down + fade */</span>
+<span class="csel">[data-exit]</span> {
+  <span class="cp">animation</span>: <span class="cf">exitAnim</span>
+    <span class="cn">var(--dur-fast)</span> <span class="cn">var(--ease-in)</span> both;
+}
+<span class="ck">@keyframes</span> <span class="cf">exitAnim</span> {
+  <span class="csel">to</span> {
+    <span class="cp">opacity</span>:   <span class="cn">0</span>;
+    <span class="cp">transform</span>: <span class="cf">translateY</span>(<span class="cn">8px</span>) <span class="cf">scale</span>(<span class="cn">.96</span>);
+  }
+}
+
+<span class="cc">/* Aksesibilitas — SELALU sertakan */</span>
+<span class="ck">@media</span> (<span class="cp">prefers-reduced-motion</span>: <span class="cf">reduce</span>) {
+  <span class="csel">*, *::before, *::after</span> {
+    <span class="cp">animation-duration</span>:  <span class="cn">.01ms</span> <span class="ck">!important</span>;
+    <span class="cp">transition-duration</span>: <span class="cn">.01ms</span> <span class="ck">!important</span>;
+  }
+}</div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// ── NAV ──
+function showSec(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'patterns') initTabs();
+}
+
+// ── TIMING BARS ──
+function triggerBar(track, dur, ease, color) {
+  const bar = track.querySelector('.timing-bar');
+  bar.style.transition = 'none';
+  bar.style.width = '0%';
+  bar.style.background = color;
+  bar.offsetHeight;
+  bar.style.transition = `width ${dur} ${ease}`;
+  bar.classList.add('animate');
+  requestAnimationFrame(() => { bar.style.width = '100%'; });
+}
+
+// ── CURVE SELECTION ──
+function selectCurve(card) {
+  document.querySelectorAll('.curve-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+}
+
+// ── TOAST ──
+function showToast() {
+  const t = document.getElementById('toastEl');
+  t.classList.remove('show');
+  void t.offsetWidth;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── MODAL ──
+function openModal() {
+  document.getElementById('modalBox').classList.add('open');
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalBox').classList.remove('open');
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ── DROPDOWN ──
+let ddOpen = false;
+function toggleDropdown() {
+  ddOpen = !ddOpen;
+  document.getElementById('ddTrigger').classList.toggle('open', ddOpen);
+  document.getElementById('ddMenu').classList.toggle('open', ddOpen);
+}
+function selectDd(item) {
+  document.getElementById('ddTrigger').querySelector('span').textContent = item.textContent;
+  ddOpen = false;
+  document.getElementById('ddTrigger').classList.remove('open');
+  document.getElementById('ddMenu').classList.remove('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.dropdown-wrap')) {
+    ddOpen = false;
+    const t = document.getElementById('ddTrigger');
+    const m = document.getElementById('ddMenu');
+    if (t) t.classList.remove('open');
+    if (m) m.classList.remove('open');
+  }
+});
+
+// ── ACCORDION ──
+function toggleAcc(item) {
+  const body = item.querySelector('.acc-body');
+  const wasOpen = item.classList.contains('open');
+  item.classList.toggle('open', !wasOpen);
+  body.classList.toggle('open', !wasOpen);
+}
+
+// ── TABS ──
+const tabContents = ['Masuk: ease-out, cepat settle ke posisi.', 'Keluar: ease-in, lebih cepat dari masuk.', 'Loop: linear saja untuk spinner/loader.'];
+function initTabs() {
+  setTimeout(() => {
+    const row = document.getElementById('tabRow');
+    if (!row) return;
+    const tabs = row.querySelectorAll('.tab-item');
+    const ind  = document.getElementById('tabIndicator');
+    if (tabs[0] && ind) {
+      const r = tabs[0].getBoundingClientRect();
+      const p = row.getBoundingClientRect();
+      ind.style.left  = (r.left - p.left) + 'px';
+      ind.style.width = r.width + 'px';
+    }
+  }, 50);
+}
+
+function selectTab(el, idx) {
+  document.querySelectorAll('#tabRow .tab-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const ind = document.getElementById('tabIndicator');
+  const row = document.getElementById('tabRow');
+  const r = el.getBoundingClientRect();
+  const p = row.getBoundingClientRect();
+  ind.style.left  = (r.left - p.left) + 'px';
+  ind.style.width = r.width + 'px';
+  document.getElementById('tabContent').textContent = tabContents[idx];
+}
+
+// init tabs on load
+setTimeout(initTabs, 100);
+</script>
+</body>
+</html>

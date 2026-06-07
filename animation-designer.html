@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animation Designer — Modern & Professional</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap');
+
+/* ══════════════════════════════
+   TOKENS
+══════════════════════════════ */
+:root {
+  --cream:   #f5f0e8;
+  --cream2:  #ede8de;
+  --cream3:  #e3ddd1;
+  --ink:     #1a1714;
+  --ink2:    #3d3830;
+  --ink3:    #6b6357;
+  --rust:    #c94e2d;
+  --rust2:   #e07050;
+  --teal:    #2a7c6f;
+  --teal2:   #3da08e;
+  --gold:    #b8860b;
+  --gold2:   #d4a017;
+  --border:  rgba(26,23,20,0.10);
+  --border2: rgba(26,23,20,0.20);
+  --shadow:  0 2px 16px rgba(26,23,20,0.08);
+  --shadow2: 0 8px 40px rgba(26,23,20,0.14);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Instrument Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ══════════════════════════════
+   LAYOUT SHELL
+══════════════════════════════ */
+.app-shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--ink);
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  padding: 1.75rem 1.5rem 1.25rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.brand-sup {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--rust2);
+  margin-bottom: 4px;
+}
+.brand-name {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--cream);
+}
+.brand-name em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--rust2);
+}
+
+.sidebar-nav { padding: .75rem 0; flex: 1; }
+.nav-group-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.3);
+  padding: .75rem 1.5rem .3rem;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: .55rem 1.5rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(245,240,232,0.55);
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  border-left: 2px solid transparent;
+  transition: color .2s, background .2s, border-color .2s;
+  font-family: 'Instrument Sans', sans-serif;
+}
+.nav-item:hover { color: var(--cream); background: rgba(255,255,255,0.05); }
+.nav-item.active {
+  color: var(--cream);
+  background: rgba(201,78,45,0.15);
+  border-left-color: var(--rust);
+}
+.nav-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .4;
+  flex-shrink: 0;
+  transition: opacity .2s;
+}
+.nav-item.active .nav-dot { opacity: 1; background: var(--rust2); }
+
+.sidebar-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  color: rgba(245,240,232,0.25);
+}
+
+/* ── MAIN ── */
+.main-content {
+  background: var(--cream);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.content-section { display: none; }
+.content-section.active { display: block; }
+
+/* ══════════════════════════════
+   SECTION HEADER
+══════════════════════════════ */
+.sec-header {
+  padding: 2.5rem 3rem 2rem;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.sec-header::after {
+  content: '';
+  position: absolute;
+  right: -40px; top: -40px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,78,45,.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.sec-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin-bottom: .5rem;
+}
+.sec-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.sec-title em { font-style: italic; font-weight: 300; color: var(--ink3); }
+.sec-desc {
+  font-size: 13px;
+  color: var(--ink3);
+  font-family: 'DM Mono', monospace;
+  margin-top: .5rem;
+}
+
+/* ══════════════════════════════
+   CONTENT BODY
+══════════════════════════════ */
+.sec-body { padding: 2rem 3rem 3rem; }
+
+.subsection { margin-bottom: 2.5rem; }
+.sub-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sub-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ══════════════════════════════
+   DEMO CARDS
+══════════════════════════════ */
+.demo-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 1.5rem;
+}
+.demo-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.demo-stage {
+  height: 150px;
+  background: var(--cream2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.demo-foot {
+  padding: .75rem 1rem;
+  border-top: 1px solid var(--border);
+}
+.demo-foot-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+.demo-foot-code { font-size: 11px; color: var(--ink3); font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+/* ══════════════════════════════
+   CODE BLOCK
+══════════════════════════════ */
+.code-wrap {
+  background: var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 1.5rem;
+}
+.code-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .7rem 1.25rem;
+  background: rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.code-dots { display: flex; gap: 5px; }
+.cd { width: 10px; height: 10px; border-radius: 50%; }
+.cd1 { background: #ff5f57; }
+.cd2 { background: #febc2e; }
+.cd3 { background: #28c840; }
+.code-file {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: rgba(245,240,232,0.35);
+  letter-spacing: .06em;
+}
+.code-body {
+  padding: 1.25rem 1.5rem;
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  line-height: 1.9;
+  overflow-x: auto;
+  white-space: pre;
+  color: #a8b5c8;
+}
+.kw  { color: #c792ea; }
+.fn  { color: #82aaff; }
+.st  { color: #c3e88d; }
+.nm  { color: #f78c6c; }
+.cm  { color: #546e7a; font-style: italic; }
+.cl  { color: #ffcb6b; }
+.pr  { color: #89ddff; }
+
+/* ══════════════════════════════
+   ① PAGE TRANSITIONS
+══════════════════════════════ */
+.page-sim {
+  width: 100%;
+  height: 200px;
+  position: relative;
+  background: var(--cream3);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+.page-sim-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.5rem;
+  transition-duration: .5s;
+  transition-timing-function: cubic-bezier(.77,0,.175,1);
+}
+.page-sim.fade .page-sim-inner    { transition-property: opacity; }
+.page-sim.slide .page-sim-inner   { transition-property: transform; }
+.page-sim.scale .page-sim-inner   { transition-property: transform, opacity; }
+.page-sim.clip .page-sim-inner    { transition-property: clip-path; }
+
+.page-sim.out.fade .page-sim-inner  { opacity: 0; }
+.page-sim.out.slide .page-sim-inner { transform: translateX(-60px); opacity: 0; }
+.page-sim.out.scale .page-sim-inner { transform: scale(.92); opacity: 0; }
+.page-sim.out.clip .page-sim-inner  { clip-path: inset(0 100% 0 0); }
+
+.page-a { background: linear-gradient(135deg, #fff8f0, #faeee4); }
+.page-b { background: linear-gradient(135deg, #f0f8ff, #e4f0fa); }
+
+.psim-label {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.psim-sub {
+  font-size: 12px;
+  color: var(--ink3);
+  font-family: 'DM Mono', monospace;
+}
+.psim-bar {
+  width: 48px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--rust);
+  margin-top: 10px;
+}
+
+.pt-btn {
+  position: absolute;
+  bottom: 12px; right: 12px;
+  padding: 6px 14px;
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+  z-index: 10;
+}
+.pt-btn:hover { background: var(--rust); transform: translateY(-1px); }
+.pt-badge {
+  position: absolute;
+  top: 12px; left: 12px;
+  font-size: 9px;
+  font-family: 'DM Mono', monospace;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--cream);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* ══════════════════════════════
+   ② STAGGERED LIST
+══════════════════════════════ */
+.stagger-demo {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.stagger-header {
+  padding: .9rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.stagger-title { font-weight: 600; font-size: 14px; }
+.replay-btn {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  padding: 4px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  color: var(--ink3);
+  transition: all .2s;
+}
+.replay-btn:hover { background: var(--rust); color: #fff; border-color: var(--rust); }
+
+.stagger-list { list-style: none; padding: .5rem 0; }
+.sl-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: .7rem 1.25rem;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .4s ease, transform .4s cubic-bezier(.34,1.4,.64,1);
+}
+.sl-item.shown { opacity: 1; transform: translateY(0); }
+.sl-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.sl-text { flex: 1; }
+.sl-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+.sl-meta { font-size: 11px; color: var(--ink3); font-family: 'DM Mono', monospace; }
+.sl-badge {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: 'DM Mono', monospace;
+}
+.sl-divider { height: 1px; background: var(--border); margin: 0 1.25rem; opacity: 0; transition: opacity .3s; }
+.sl-divider.shown { opacity: 1; }
+
+/* ══════════════════════════════
+   ③ PARALLAX SCROLL
+══════════════════════════════ */
+.parallax-stage {
+  height: 260px;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #1a2535 0%, #0d1520 100%);
+  cursor: ns-resize;
+}
+.parallax-layer {
+  position: absolute;
+  width: 100%;
+  will-change: transform;
+}
+.p-stars {
+  top: 0; height: 100%;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 20%, rgba(255,255,255,.4) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 80% 50%, rgba(255,255,255,.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 10% 60%, rgba(255,255,255,.3) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 90% 15%, rgba(255,255,255,.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 50% 85%, rgba(255,255,255,.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 40%, rgba(255,255,255,.5) 0%, transparent 100%);
+}
+.p-mountains {
+  bottom: 40px;
+  height: 120px;
+}
+.p-mountains svg { width: 100%; height: 100%; }
+.p-ground {
+  bottom: 0;
+  height: 60px;
+  background: linear-gradient(180deg, #1e3a2f 0%, #152a20 100%);
+}
+.p-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  will-change: transform;
+}
+.p-text-main {
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -.02em;
+}
+.p-text-sub {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  color: rgba(255,255,255,.45);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.parallax-hint {
+  position: absolute;
+  bottom: 10px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  color: rgba(255,255,255,.3);
+  animation: hintBob 2s ease-in-out infinite;
+}
+@keyframes hintBob { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-4px)} }
+
+/* PROGRESS INDICATOR */
+.prog-wrap { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,.1); }
+.prog-fill-par { height: 100%; background: var(--rust2); transform-origin: left; transform: scaleX(0); transition: transform .1s; }
+
+/* ══════════════════════════════
+   ④ MICROINTERACTIONS
+══════════════════════════════ */
+.micro-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.micro-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--shadow);
+}
+.micro-label {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  color: var(--ink3);
+  text-align: center;
+}
+
+/* Like button */
+.like-btn {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  cursor: pointer;
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1), border-color .2s, background .2s;
+  position: relative;
+}
+.like-btn:hover { transform: scale(1.12); border-color: #e74c3c; }
+.like-btn.liked { background: #fff0f0; border-color: #e74c3c; animation: likePop .35s cubic-bezier(.34,1.56,.64,1); }
+@keyframes likePop { 0%{transform:scale(1)} 50%{transform:scale(1.3)} 100%{transform:scale(1)} }
+
+/* Add to cart */
+.cart-btn {
+  padding: 10px 20px;
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Instrument Sans', sans-serif;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: background .3s;
+  min-width: 140px;
+}
+.cart-btn .btn-text { transition: transform .3s, opacity .3s; display: block; }
+.cart-btn .btn-success {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: transform .3s, opacity .3s;
+}
+.cart-btn.adding { background: var(--teal); }
+.cart-btn.adding .btn-text { transform: translateY(-100%); opacity: 0; }
+.cart-btn.adding .btn-success { transform: translateY(0); opacity: 1; }
+
+/* Toggle switch */
+.toggle-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.toggle-sw {
+  width: 52px; height: 28px;
+  background: var(--cream3);
+  border-radius: 14px;
+  cursor: pointer;
+  position: relative;
+  border: 1.5px solid var(--border2);
+  transition: background .3s, border-color .3s;
+}
+.toggle-sw.on { background: var(--teal); border-color: var(--teal); }
+.toggle-sw::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.15);
+  transition: transform .3s cubic-bezier(.34,1.3,.64,1);
+}
+.toggle-sw.on::after { transform: translateX(24px); }
+
+/* Rating stars */
+.stars { display: flex; gap: 4px; }
+.star {
+  font-size: 24px;
+  cursor: pointer;
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1), color .15s;
+  color: var(--cream3);
+}
+.star.lit { color: var(--gold2); }
+.star:hover { transform: scale(1.25); }
+
+/* Ripple button */
+.ripple-btn {
+  padding: 10px 24px;
+  background: var(--rust);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Instrument Sans', sans-serif;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: background .2s, transform .15s;
+}
+.ripple-btn:hover { background: var(--rust2); }
+.ripple-btn:active { transform: scale(.97); }
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,.35);
+  transform: scale(0);
+  animation: rippleAnim .55s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes rippleAnim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* Input with validation */
+.input-wrap { position: relative; width: 100%; }
+.val-input {
+  width: 100%;
+  padding: 9px 12px 9px 36px;
+  border: 1.5px solid var(--border2);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: 'Instrument Sans', sans-serif;
+  color: var(--ink);
+  background: #fff;
+  outline: none;
+  transition: border-color .25s, box-shadow .25s;
+}
+.val-input:focus { border-color: var(--rust); box-shadow: 0 0 0 3px rgba(201,78,45,.12); }
+.val-input.valid { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(42,124,111,.12); }
+.val-input.error { border-color: #e74c3c; box-shadow: 0 0 0 3px rgba(231,76,60,.12); }
+.input-icon {
+  position: absolute;
+  left: 10px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none;
+}
+.val-input:focus + .input-icon { transform: translateY(-50%) scale(1.2); }
+.val-hint { font-size: 10px; font-family: 'DM Mono', monospace; margin-top: 4px; height: 14px; transition: color .2s; }
+.val-hint.ok { color: var(--teal); }
+.val-hint.err { color: #e74c3c; }
+
+/* ══════════════════════════════
+   ⑤ SKELETON LOADERS
+══════════════════════════════ */
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+.skel-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.skel-img {
+  height: 120px;
+  background: var(--cream2);
+  position: relative;
+  overflow: hidden;
+}
+.skel-img::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.6) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: skelShimmer 1.5s ease infinite;
+}
+@keyframes skelShimmer {
+  from { background-position: -200% 0; }
+  to   { background-position: 200% 0; }
+}
+.skel-body { padding: 1rem; display: flex; flex-direction: column; gap: 8px; }
+.skel-line {
+  height: 10px;
+  background: var(--cream2);
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+.skel-line::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.8) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: skelShimmer 1.5s ease infinite;
+}
+.skel-line.s-title { height: 14px; width: 70%; animation-delay: .1s; }
+.skel-line.s-text  { width: 90%; }
+.skel-line.s-text2 { width: 60%; }
+.skel-line:nth-child(odd) { animation-delay: .15s; }
+
+/* Loaded state */
+.skel-card.loaded .skel-img::after,
+.skel-card.loaded .skel-line::after { animation: none; }
+.skel-card.loaded .skel-img { background: none; }
+.skel-card.loaded .skel-line { background: none; }
+
+.loaded-content { display: none; }
+.skel-card.loaded .loaded-content { display: block; }
+.skel-card.loaded .skeleton-parts { display: none; }
+
+.loaded-img {
+  height: 120px;
+  background: linear-gradient(135deg, var(--rust) 0%, var(--gold) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+}
+.loaded-body { padding: 1rem; }
+.loaded-name { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.loaded-meta { font-size: 11px; color: var(--ink3); font-family: 'DM Mono', monospace; }
+
+.skel-controls {
+  display: flex; gap: 8px; margin-bottom: 1rem;
+}
+.skel-ctl-btn {
+  padding: 6px 14px;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  background: none;
+  font-size: 12px;
+  font-family: 'DM Mono', monospace;
+  cursor: pointer;
+  color: var(--ink3);
+  transition: all .2s;
+}
+.skel-ctl-btn:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+/* ══════════════════════════════
+   ⑥ PAGE SCROLL PROGRESS
+══════════════════════════════ */
+.scroll-demo {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  height: 260px;
+  position: relative;
+}
+.scroll-top-bar {
+  position: sticky;
+  top: 0; z-index: 10;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  padding: .75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.scroll-progress-bar {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--rust), var(--gold2));
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform .1s;
+}
+.scroll-content { padding: 1rem; overflow-y: auto; height: 100%; }
+.scroll-content p {
+  margin-bottom: 1rem;
+  font-size: 13px;
+  color: var(--ink3);
+  line-height: 1.7;
+}
+.scroll-content h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 16px;
+  color: var(--ink);
+  margin-bottom: .5rem;
+}
+.scroll-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--rust);
+  font-weight: 500;
+}
+
+/* ══════════════════════════════
+   RESPONSIVE
+══════════════════════════════ */
+@media (max-width: 768px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; padding: .5rem; }
+  .sidebar-brand { display: none; }
+  .sidebar-nav { display: flex; padding: 0; flex-wrap: wrap; }
+  .nav-group-label { display: none; }
+  .nav-item { padding: .4rem .75rem; border-left: none; border-bottom: 2px solid transparent; white-space: nowrap; font-size: 12px; }
+  .nav-item.active { border-bottom-color: var(--rust); border-left-color: transparent; }
+  .sidebar-footer { display: none; }
+  .sec-header, .sec-body { padding: 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-sup">// animation toolkit</div>
+      <div class="brand-name">Animation<br><em>Designer</em></div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group-label">Demos</div>
+      <button class="nav-item active" onclick="showSection('page-transitions')">
+        <span class="nav-dot"></span>Page Transitions
+      </button>
+      <button class="nav-item" onclick="showSection('stagger')">
+        <span class="nav-dot"></span>Staggered Lists
+      </button>
+      <button class="nav-item" onclick="showSection('parallax')">
+        <span class="nav-dot"></span>Parallax Scroll
+      </button>
+      <button class="nav-item" onclick="showSection('micro')">
+        <span class="nav-dot"></span>Microinteractions
+      </button>
+      <button class="nav-item" onclick="showSection('skeleton')">
+        <span class="nav-dot"></span>Skeleton Loaders
+      </button>
+      <button class="nav-item" onclick="showSection('progress')">
+        <span class="nav-dot"></span>Scroll Progress
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      v2.4.0 · production-ready
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main-content">
+
+    <!-- ① PAGE TRANSITIONS -->
+    <div class="content-section active" id="sec-page-transitions">
+      <div class="sec-header">
+        <div class="sec-eyebrow">// 01 — page transitions</div>
+        <h1 class="sec-title">Page <em>Transitions</em></h1>
+        <p class="sec-desc">transisi antar halaman — fade, slide, scale, clip-path</p>
+      </div>
+      <div class="sec-body">
+
+        <div class="subsection">
+          <div class="sub-label">live demos — klik untuk trigger</div>
+          <div class="demo-row" style="grid-template-columns: repeat(2,1fr);">
+
+            <!-- FADE -->
+            <div>
+              <div class="page-sim fade page-a" id="sim-fade">
+                <span class="pt-badge">fade</span>
+                <div class="page-sim-inner">
+                  <div class="psim-label">Home Page</div>
+                  <div class="psim-sub">opacity: 0 → 1</div>
+                  <div class="psim-bar"></div>
+                </div>
+                <button class="pt-btn" onclick="triggerTransition('sim-fade','fade')">Trigger →</button>
+              </div>
+              <div style="margin-top:6px;font-size:11px;font-family:'DM Mono',monospace;color:var(--ink3)">transition: opacity .5s ease</div>
+            </div>
+
+            <!-- SLIDE -->
+            <div>
+              <div class="page-sim slide page-b" id="sim-slide">
+                <span class="pt-badge">slide</span>
+                <div class="page-sim-inner">
+                  <div class="psim-label">About Page</div>
+                  <div class="psim-sub">translateX(-60px)</div>
+                  <div class="psim-bar" style="background:var(--teal)"></div>
+                </div>
+                <button class="pt-btn" onclick="triggerTransition('sim-slide','slide')">Trigger →</button>
+              </div>
+              <div style="margin-top:6px;font-size:11px;font-family:'DM Mono',monospace;color:var(--ink3)">transition: transform .5s cubic-bezier(.77,0,.175,1)</div>
+            </div>
+
+            <!-- SCALE -->
+            <div>
+              <div class="page-sim scale" style="background:linear-gradient(135deg,#fff4f0,#ffe8e0)" id="sim-scale">
+                <span class="pt-badge">scale</span>
+                <div class="page-sim-inner">
+                  <div class="psim-label">Portfolio</div>
+                  <div class="psim-sub">scale(.92) + opacity</div>
+                  <div class="psim-bar" style="background:var(--gold)"></div>
+                </div>
+                <button class="pt-btn" onclick="triggerTransition('sim-scale','scale')">Trigger →</button>
+              </div>
+              <div style="margin-top:6px;font-size:11px;font-family:'DM Mono',monospace;color:var(--ink3)">transition: transform, opacity .5s ease</div>
+            </div>
+
+            <!-- CLIP -->
+            <div>
+              <div class="page-sim clip" style="background:linear-gradient(135deg,#f0fff4,#e0f8e8)" id="sim-clip">
+                <span class="pt-badge">clip-path</span>
+                <div class="page-sim-inner">
+                  <div class="psim-label">Contact</div>
+                  <div class="psim-sub">inset(0 100% 0 0) wipe</div>
+                  <div class="psim-bar" style="background:var(--teal2)"></div>
+                </div>
+                <button class="pt-btn" onclick="triggerTransition('sim-clip','clip')">Trigger →</button>
+              </div>
+              <div style="margin-top:6px;font-size:11px;font-family:'DM Mono',monospace;color:var(--ink3)">transition: clip-path .5s cubic-bezier(.77,0,.175,1)</div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-top">
+            <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+            <span class="code-file">page-transition.js</span>
+          </div>
+          <div class="code-body"><span class="cm">// Page transition controller</span>
+<span class="kw">class</span> <span class="cl">PageTransition</span> {
+  <span class="fn">constructor</span>(type = <span class="st">'fade'</span>) { <span class="kw">this</span>.type = type; }
+
+  <span class="kw">async</span> <span class="fn">leave</span>(el) {
+    el.classList.<span class="fn">add</span>(<span class="st">'out'</span>);
+    <span class="kw">await</span> <span class="kw">new</span> <span class="cl">Promise</span>(r => <span class="fn">setTimeout</span>(r, <span class="nm">500</span>));
+  }
+
+  <span class="kw">async</span> <span class="fn">enter</span>(el) {
+    el.classList.<span class="fn">remove</span>(<span class="st">'out'</span>);
+  }
+}
+
+<span class="cm">// CSS untuk tiap tipe transisi</span>
+<span class="cm">/* fade   */ </span><span class="st">'.page.out { opacity: 0 }'</span>
+<span class="cm">/* slide  */ </span><span class="st">'.page.out { transform: translateX(-60px); opacity: 0 }'</span>
+<span class="cm">/* scale  */ </span><span class="st">'.page.out { transform: scale(.92); opacity: 0 }'</span>
+<span class="cm">/* clip   */ </span><span class="st">'.page.out { clip-path: inset(0 100% 0 0) }'</span>
+
+<span class="cm">// Penggunaan dengan router (Next.js / React Router)</span>
+<span class="kw">const</span> transition = <span class="kw">new</span> <span class="cl">PageTransition</span>(<span class="st">'slide'</span>);
+router.<span class="fn">beforeEach</span>(<span class="kw">async</span> () => <span class="kw">await</span> transition.<span class="fn">leave</span>(currentPage));
+router.<span class="fn">afterEach</span>(<span class="kw">async</span> () => <span class="kw">await</span> transition.<span class="fn">enter</span>(nextPage));</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ② STAGGER -->
+    <div class="content-section" id="sec-stagger">
+      <div class="sec-header">
+        <div class="sec-eyebrow">// 02 — staggered lists</div>
+        <h1 class="sec-title">Staggered <em>Lists</em></h1>
+        <p class="sec-desc">animation-delay per item — IntersectionObserver trigger</p>
+      </div>
+      <div class="sec-body">
+
+        <div class="subsection">
+          <div class="sub-label">live demo</div>
+          <div class="stagger-demo">
+            <div class="stagger-header">
+              <span class="stagger-title">Recent Activity</span>
+              <button class="replay-btn" onclick="replayStagger()">↺ Replay</button>
+            </div>
+            <ul class="stagger-list" id="staggerList">
+              <li class="sl-item">
+                <div class="sl-avatar" style="background:#fff0ec">🚀</div>
+                <div class="sl-text">
+                  <div class="sl-name">Page transition deployed</div>
+                  <div class="sl-meta">production · 2 min ago</div>
+                </div>
+                <span class="sl-badge" style="background:#f0fdf4;color:#166534">live</span>
+              </li>
+              <div class="sl-divider"></div>
+              <li class="sl-item">
+                <div class="sl-avatar" style="background:#eff6ff">⚡</div>
+                <div class="sl-text">
+                  <div class="sl-name">Stagger animation added</div>
+                  <div class="sl-meta">staging · 15 min ago</div>
+                </div>
+                <span class="sl-badge" style="background:#eff6ff;color:#1e40af">beta</span>
+              </li>
+              <div class="sl-divider"></div>
+              <li class="sl-item">
+                <div class="sl-avatar" style="background:#fefce8">🎨</div>
+                <div class="sl-text">
+                  <div class="sl-name">Design tokens updated</div>
+                  <div class="sl-meta">main branch · 1 hr ago</div>
+                </div>
+                <span class="sl-badge" style="background:#fefce8;color:#854d0e">wip</span>
+              </li>
+              <div class="sl-divider"></div>
+              <li class="sl-item">
+                <div class="sl-avatar" style="background:#f0fdf4">✅</div>
+                <div class="sl-text">
+                  <div class="sl-name">Performance audit passed</div>
+                  <div class="sl-meta">lighthouse · 3 hr ago</div>
+                </div>
+                <span class="sl-badge" style="background:#f0fdf4;color:#166534">done</span>
+              </li>
+              <div class="sl-divider"></div>
+              <li class="sl-item">
+                <div class="sl-avatar" style="background:#fdf4ff">💜</div>
+                <div class="sl-text">
+                  <div class="sl-name">Microinteractions polished</div>
+                  <div class="sl-meta">feature branch · 5 hr ago</div>
+                </div>
+                <span class="sl-badge" style="background:#fdf4ff;color:#6b21a8">new</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-top">
+            <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+            <span class="code-file">stagger.js</span>
+          </div>
+          <div class="code-body"><span class="cm">// Stagger dengan IntersectionObserver</span>
+<span class="kw">const</span> observer = <span class="kw">new</span> <span class="cl">IntersectionObserver</span>((entries) => {
+  entries.<span class="fn">forEach</span>(({ target, isIntersecting }) => {
+    <span class="kw">if</span> (isIntersecting) {
+      <span class="kw">const</span> items = target.<span class="fn">querySelectorAll</span>(<span class="st">'.sl-item'</span>);
+      items.<span class="fn">forEach</span>((item, i) => {
+        item.style.transitionDelay = `${i * <span class="nm">80</span>}ms`;
+        item.classList.<span class="fn">add</span>(<span class="st">'shown'</span>);
+      });
+    }
+  });
+}, { threshold: <span class="nm">0.15</span> });
+
+observer.<span class="fn">observe</span>(document.<span class="fn">querySelector</span>(<span class="st">'.stagger-list'</span>));
+
+<span class="cm">// CSS — initial + revealed state</span>
+<span class="cm">/* .sl-item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .4s ease,
+              transform .4s cubic-bezier(.34,1.4,.64,1);
+}
+.sl-item.shown {
+  opacity: 1;
+  transform: translateY(0);
+} */</span>
+
+<span class="cm">// Kalkulasi delay — hindari > 80ms per item</span>
+<span class="kw">const</span> <span class="fn">staggerDelay</span> = (i, base = <span class="nm">80</span>) => `${i * base}ms`;</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ③ PARALLAX -->
+    <div class="content-section" id="sec-parallax">
+      <div class="sec-header">
+        <div class="sec-eyebrow">// 03 — parallax scroll</div>
+        <h1 class="sec-title">Parallax <em>Scroll</em></h1>
+        <p class="sec-desc">multi-layer depth — requestAnimationFrame + scroll position</p>
+      </div>
+      <div class="sec-body">
+
+        <div class="subsection">
+          <div class="sub-label">interactive — scroll atau drag dalam area</div>
+          <div class="parallax-stage" id="parStage">
+            <!-- Layer 1: stars (slowest) -->
+            <div class="parallax-layer p-stars" id="par-stars"></div>
+            <!-- Layer 2: mountains (medium) -->
+            <div class="parallax-layer p-mountains" id="par-mountains">
+              <svg viewBox="0 0 800 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="0,120 100,40 200,80 300,20 400,70 500,30 600,60 700,10 800,50 800,120" fill="#1e3040" opacity="0.8"/>
+                <polygon points="0,120 80,60 180,90 280,45 380,80 480,50 580,75 680,30 780,65 800,55 800,120" fill="#162535" opacity="0.9"/>
+              </svg>
+            </div>
+            <!-- Layer 3: ground (fastest) -->
+            <div class="parallax-layer p-ground" id="par-ground"></div>
+            <!-- Text (hero speed) -->
+            <div class="p-text" id="par-text">
+              <div class="p-text-main">Parallax</div>
+              <div class="p-text-sub">scroll to explore</div>
+            </div>
+            <!-- Progress -->
+            <div class="prog-wrap"><div class="prog-fill-par" id="parProg"></div></div>
+            <div class="parallax-hint">↕ scroll / drag</div>
+          </div>
+        </div>
+
+        <div style="margin-top:1rem;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:.75rem;text-align:center">
+            <div style="font-size:18px;font-weight:600;color:var(--ink);font-family:'Fraunces',serif">0.15×</div>
+            <div style="font-size:10px;color:var(--ink3);font-family:'DM Mono',monospace">stars speed</div>
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:.75rem;text-align:center">
+            <div style="font-size:18px;font-weight:600;color:var(--rust);font-family:'Fraunces',serif">0.4×</div>
+            <div style="font-size:10px;color:var(--ink3);font-family:'DM Mono',monospace">mountains speed</div>
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:.75rem;text-align:center">
+            <div style="font-size:18px;font-weight:600;color:var(--teal);font-family:'Fraunces',serif">0.8×</div>
+            <div style="font-size:10px;color:var(--ink3);font-family:'DM Mono',monospace">ground speed</div>
+          </div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-top">
+            <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+            <span class="code-file">parallax.js</span>
+          </div>
+          <div class="code-body"><span class="cm">// Parallax dengan RAF — performa optimal</span>
+<span class="kw">const</span> layers = [
+  { el: <span class="fn">$</span>(<span class="st">'.stars'</span>),     speed: <span class="nm">0.15</span> },
+  { el: <span class="fn">$</span>(<span class="st">'.mountains'</span>), speed: <span class="nm">0.40</span> },
+  { el: <span class="fn">$</span>(<span class="st">'.ground'</span>),     speed: <span class="nm">0.80</span> },
+  { el: <span class="fn">$</span>(<span class="st">'.text'</span>),       speed: <span class="nm">0.55</span> },
+];
+
+<span class="kw">let</span> ticking = <span class="nm">false</span>;
+
+window.<span class="fn">addEventListener</span>(<span class="st">'scroll'</span>, () => {
+  <span class="kw">if</span> (!ticking) {
+    <span class="fn">requestAnimationFrame</span>(() => {
+      <span class="kw">const</span> scrollY = window.scrollY;
+      layers.<span class="fn">forEach</span>(({ el, speed }) => {
+        el.style.transform =
+          `translateY(${scrollY * speed}px)`;
+      });
+      ticking = <span class="nm">false</span>;
+    });
+    ticking = <span class="nm">true</span>;
+  }
+});
+
+<span class="cm">// Key: will-change: transform pada setiap layer
+// Key: jangan animate top/left — hanya transform!</span></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ④ MICROINTERACTIONS -->
+    <div class="content-section" id="sec-micro">
+      <div class="sec-header">
+        <div class="sec-eyebrow">// 04 — microinteractions</div>
+        <h1 class="sec-title">Micro<em>interactions</em></h1>
+        <p class="sec-desc">like, cart, toggle, rating, ripple, validation — semua interaktif</p>
+      </div>
+      <div class="sec-body">
+
+        <div class="subsection">
+          <div class="sub-label">klik semua untuk mencoba</div>
+          <div class="micro-grid">
+
+            <!-- Like -->
+            <div class="micro-card">
+              <button class="like-btn" id="likeBtn" onclick="toggleLike()">🤍</button>
+              <div class="micro-label">like button<br><span style="color:var(--rust)">spring scale + state</span></div>
+            </div>
+
+            <!-- Cart -->
+            <div class="micro-card">
+              <button class="cart-btn" id="cartBtn" onclick="addToCart()">
+                <span class="btn-text">Add to Cart</span>
+                <span class="btn-success">✓ Added!</span>
+              </button>
+              <div class="micro-label">add to cart<br><span style="color:var(--teal)">slide out/in text</span></div>
+            </div>
+
+            <!-- Toggle -->
+            <div class="micro-card">
+              <div class="toggle-wrap">
+                <div class="toggle-sw on" id="toggleSw" onclick="toggleSwitch()"></div>
+                <span id="toggleLabel" style="font-size:11px;font-family:'DM Mono',monospace;color:var(--teal)">ON</span>
+              </div>
+              <div class="micro-label">toggle switch<br><span style="color:var(--ink3)">spring thumb travel</span></div>
+            </div>
+
+            <!-- Stars -->
+            <div class="micro-card">
+              <div class="stars" id="starsRow">
+                <span class="star" onclick="setRating(1)">★</span>
+                <span class="star" onclick="setRating(2)">★</span>
+                <span class="star" onclick="setRating(3)">★</span>
+                <span class="star" onclick="setRating(4)">★</span>
+                <span class="star" onclick="setRating(5)">★</span>
+              </div>
+              <div class="micro-label">star rating<br><span style="color:var(--gold)">spring scale + fill</span></div>
+            </div>
+
+            <!-- Ripple -->
+            <div class="micro-card">
+              <button class="ripple-btn" id="rippleBtn" onclick="createRipple(event)">
+                Ripple Click
+              </button>
+              <div class="micro-label">ripple effect<br><span style="color:var(--rust)">radial expand + fade</span></div>
+            </div>
+
+            <!-- Input validation -->
+            <div class="micro-card" style="align-items:stretch">
+              <div class="input-wrap">
+                <input type="email" class="val-input" id="valInput" placeholder="email@example.com" oninput="validateEmail(this)">
+                <span class="input-icon" id="inputIcon">✉</span>
+              </div>
+              <div class="val-hint" id="valHint"></div>
+              <div class="micro-label">input validation<br><span style="color:var(--ink3)">border + shadow transition</span></div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-top">
+            <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+            <span class="code-file">microinteractions.js</span>
+          </div>
+          <div class="code-body"><span class="cm">// ① Like button — spring scale</span>
+<span class="kw">function</span> <span class="fn">toggleLike</span>(btn) {
+  btn.classList.<span class="fn">toggle</span>(<span class="st">'liked'</span>);
+  btn.textContent = btn.classList.<span class="fn">contains</span>(<span class="st">'liked'</span>) ? <span class="st">'❤️'</span> : <span class="st">'🤍'</span>;
+}
+<span class="cm">/* CSS: animation: likePop .35s cubic-bezier(.34,1.56,.64,1) */</span>
+
+<span class="cm">// ② Add to cart — state transition</span>
+<span class="kw">function</span> <span class="fn">addToCart</span>(btn) {
+  btn.classList.<span class="fn">add</span>(<span class="st">'adding'</span>);
+  <span class="fn">setTimeout</span>(() => btn.classList.<span class="fn">remove</span>(<span class="st">'adding'</span>), <span class="nm">2000</span>);
+}
+
+<span class="cm">// ③ Ripple — dynamic element injection</span>
+<span class="kw">function</span> <span class="fn">createRipple</span>(event) {
+  <span class="kw">const</span> btn = event.currentTarget;
+  <span class="kw">const</span> ripple = document.<span class="fn">createElement</span>(<span class="st">'span'</span>);
+  <span class="kw">const</span> rect = btn.<span class="fn">getBoundingClientRect</span>();
+  <span class="kw">const</span> size = Math.<span class="fn">max</span>(rect.width, rect.height);
+
+  Object.<span class="fn">assign</span>(ripple.style, {
+    width: `${size}px`, height: `${size}px`,
+    left:  `${event.clientX - rect.left  - size/<span class="nm">2</span>}px`,
+    top:   `${event.clientY - rect.top   - size/<span class="nm">2</span>}px`,
+  });
+  ripple.classList.<span class="fn">add</span>(<span class="st">'ripple'</span>);
+  btn.<span class="fn">appendChild</span>(ripple);
+  <span class="fn">setTimeout</span>(() => ripple.<span class="fn">remove</span>(), <span class="nm">600</span>);
+}</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ⑤ SKELETON -->
+    <div class="content-section" id="sec-skeleton">
+      <div class="sec-header">
+        <div class="sec-eyebrow">// 05 — skeleton loaders</div>
+        <h1 class="sec-title">Skeleton <em>Loaders</em></h1>
+        <p class="sec-desc">shimmer loading state → smooth content reveal</p>
+      </div>
+      <div class="sec-body">
+
+        <div class="skel-controls">
+          <button class="skel-ctl-btn" onclick="resetSkeletons()">↺ Reset Loading</button>
+          <button class="skel-ctl-btn" onclick="loadAll()">⚡ Load All</button>
+        </div>
+
+        <div class="skeleton-grid" id="skelGrid">
+          <div class="skel-card" data-idx="0">
+            <div class="skeleton-parts">
+              <div class="skel-img"></div>
+              <div class="skel-body">
+                <div class="skel-line s-title"></div>
+                <div class="skel-line s-text"></div>
+                <div class="skel-line s-text2"></div>
+              </div>
+            </div>
+            <div class="loaded-content">
+              <div class="loaded-img">🎨</div>
+              <div class="loaded-body">
+                <div class="loaded-name">Design System v2</div>
+                <div class="loaded-meta">Updated 2 min ago · 48 components</div>
+              </div>
+            </div>
+          </div>
+          <div class="skel-card" data-idx="1">
+            <div class="skeleton-parts">
+              <div class="skel-img"></div>
+              <div class="skel-body">
+                <div class="skel-line s-title"></div>
+                <div class="skel-line s-text"></div>
+                <div class="skel-line s-text2"></div>
+              </div>
+            </div>
+            <div class="loaded-content">
+              <div class="loaded-img" style="background:linear-gradient(135deg,var(--teal),var(--teal2))">🚀</div>
+              <div class="loaded-body">
+                <div class="loaded-name">Motion Library</div>
+                <div class="loaded-meta">Updated 1 hr ago · 24 presets</div>
+              </div>
+            </div>
+          </div>
+          <div class="skel-card" data-idx="2">
+            <div class="skeleton-parts">
+              <div class="skel-img"></div>
+              <div class="skel-body">
+                <div class="skel-line s-title"></div>
+                <div class="skel-line s-text"></div>
+                <div class="skel-line s-text2"></div>
+              </div>
+            </div>
+            <div class="loaded-content">
+              <div class="loaded-img" style="background:linear-gradient(135deg,#7c3aed,#a855f7)">⚡</div>
+              <div class="loaded-body">
+                <div class="loaded-name">Animation Tokens</div>
+                <div class="loaded-meta">Updated 3 hr ago · 120 tokens</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-top">
+            <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+            <span class="code-file">skeleton.css + js</span>
+          </div>
+          <div class="code-body"><span class="cm">/* Shimmer: animate background-position */</span>
+<span class="pr">.skeleton</span> {
+  background: <span class="fn">linear-gradient</span>(<span class="nm">90deg</span>,
+    <span class="st">#f0ebe0 25%</span>, <span class="st">#f8f4ee 50%</span>, <span class="st">#f0ebe0 75%</span>);
+  background-size: <span class="nm">200%</span> 100%;
+  animation: <span class="fn">shimmer</span> 1.5s ease infinite;
+}
+<span class="kw">@keyframes</span> shimmer {
+  from { background-position: -200% 0; }
+  to   { background-position:  200% 0; }
+}
+
+<span class="cm">// JS: swap skeleton → real content</span>
+<span class="kw">async function</span> <span class="fn">loadCard</span>(card) {
+  <span class="kw">await</span> <span class="fn">fetchData</span>(); <span class="cm">// real API call</span>
+
+  card.style.transition = <span class="st">'opacity .3s ease'</span>;
+  card.style.opacity = <span class="st">'0'</span>;
+
+  <span class="fn">setTimeout</span>(() => {
+    card.classList.<span class="fn">add</span>(<span class="st">'loaded'</span>); <span class="cm">// swap content</span>
+    card.style.opacity = <span class="st">'1'</span>;
+  }, <span class="nm">300</span>);
+}
+
+<span class="cm">// Stagger load — bukan semua sekaligus</span>
+cards.<span class="fn">forEach</span>((card, i) =>
+  <span class="fn">setTimeout</span>(() => <span class="fn">loadCard</span>(card), i * <span class="nm">300</span>));</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ⑥ SCROLL PROGRESS -->
+    <div class="content-section" id="sec-progress">
+      <div class="sec-header">
+        <div class="sec-eyebrow">// 06 — scroll progress</div>
+        <h1 class="sec-title">Scroll <em>Progress</em></h1>
+        <p class="sec-desc">reading progress indicator — scaleX transform dari scrollTop</p>
+      </div>
+      <div class="sec-body">
+
+        <div class="subsection">
+          <div class="sub-label">scroll di dalam box ini</div>
+          <div class="scroll-demo">
+            <div class="scroll-top-bar">
+              <span style="font-size:13px;font-weight:600">Article Progress</span>
+              <span class="scroll-pct" id="scrollPct">0%</span>
+              <div class="scroll-progress-bar" id="scrollBar"></div>
+            </div>
+            <div class="scroll-content" id="scrollContent" onscroll="updateScrollProgress(this)">
+              <h3>Mengapa Animasi Penting dalam UI</h3>
+              <p>Animasi bukan sekadar estetika — ia adalah bahasa komunikasi antara sistem dan pengguna. Setiap transisi yang halus menyampaikan pesan: "sesuatu sedang berubah, dan inilah arahnya."</p>
+              <p>Penelitian menunjukkan bahwa interface dengan animasi yang tepat meningkatkan comprehension rate sebesar 40% dibanding interface statis. Otak manusia diprogram untuk memperhatikan gerakan.</p>
+              <h3>Tiga Prinsip Utama</h3>
+              <p>Pertama: <strong>Purposeful motion</strong>. Setiap animasi harus memiliki alasan keberadaannya — mengarahkan perhatian, menjelaskan perubahan state, atau memberikan feedback.</p>
+              <p>Kedua: <strong>Natural timing</strong>. Durasi 200–300ms untuk transisi UI standar. Lebih cepat terasa kasar, lebih lambat terasa lambat. Gunakan kurva ease-out untuk entry, ease-in untuk exit.</p>
+              <p>Ketiga: <strong>Performance first</strong>. Hanya animate properti <code>transform</code> dan <code>opacity</code>. Keduanya diproses di GPU tanpa memicu layout reflow.</p>
+              <h3>Tools yang Direkomendasikan</h3>
+              <p>Untuk web: CSS Transitions untuk microinteractions, GSAP untuk timeline kompleks, Framer Motion untuk React components. Untuk mobile: Flutter's AnimationController untuk kontrol penuh.</p>
+              <p>Yang terpenting: selalu sertakan <code>prefers-reduced-motion</code> media query untuk aksesibilitas. Tidak semua pengguna nyaman dengan animasi.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-top">
+            <div class="code-dots"><span class="cd cd1"></span><span class="cd cd2"></span><span class="cd cd3"></span></div>
+            <span class="code-file">scroll-progress.js</span>
+          </div>
+          <div class="code-body"><span class="cm">// Reading progress bar — pure JS + CSS transform</span>
+<span class="kw">const</span> bar = document.<span class="fn">querySelector</span>(<span class="st">'.progress-bar'</span>);
+
+<span class="kw">function</span> <span class="fn">updateProgress</span>() {
+  <span class="kw">const</span> { scrollTop, scrollHeight, clientHeight }
+    = document.documentElement;
+
+  <span class="kw">const</span> progress = scrollTop / (scrollHeight - clientHeight);
+  bar.style.transform = `scaleX(${progress})`;
+
+  <span class="cm">// Update percentage display</span>
+  pct.textContent = `${Math.<span class="fn">round</span>(progress * <span class="nm">100</span>)}%`;
+}
+
+window.<span class="fn">addEventListener</span>(<span class="st">'scroll'</span>, updateProgress, { passive: <span class="nm">true</span> });
+
+<span class="cm">/* CSS — transform-origin kunci performa */</span>
+<span class="cm">/* .progress-bar {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform .1s linear;  ← smooth tapi responsive
+  background: linear-gradient(90deg, var(--rust), var(--gold));
+  will-change: transform;
+} */</span></div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── NAVIGATION ──
+function showSection(id) {
+  document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  // Special init
+  if (id === 'stagger') setTimeout(playStagger, 100);
+  if (id === 'skeleton') resetSkeletons();
+}
+
+// ── PAGE TRANSITIONS ──
+function triggerTransition(id, type) {
+  const sim = document.getElementById(id);
+  sim.classList.add('out');
+  setTimeout(() => sim.classList.remove('out'), 600);
+}
+
+// ── STAGGER ──
+function playStagger() {
+  const items = document.querySelectorAll('#staggerList .sl-item, #staggerList .sl-divider');
+  items.forEach(el => el.classList.remove('shown'));
+  setTimeout(() => {
+    let delay = 0;
+    items.forEach(el => {
+      setTimeout(() => el.classList.add('shown'), delay);
+      delay += el.classList.contains('sl-divider') ? 40 : 90;
+    });
+  }, 50);
+}
+function replayStagger() { playStagger(); }
+setTimeout(playStagger, 300);
+
+// ── PARALLAX ──
+(function initParallax() {
+  const stage = document.getElementById('parStage');
+  const stars = document.getElementById('par-stars');
+  const mountains = document.getElementById('par-mountains');
+  const ground = document.getElementById('par-ground');
+  const text = document.getElementById('par-text');
+  const prog = document.getElementById('parProg');
+
+  let offset = 0, target = 0, raf;
+  const MAX = 120;
+
+  function render() {
+    offset += (target - offset) * 0.08;
+    const pct = Math.max(0, Math.min(1, offset / MAX));
+    stars.style.transform     = `translateY(${offset * 0.15}px)`;
+    mountains.style.transform = `translateY(${offset * 0.40}px)`;
+    ground.style.transform    = `translateY(${offset * 0.80}px)`;
+    text.style.transform      = `translate(-50%, calc(-50% + ${offset * 0.55}px))`;
+    prog.style.transform      = `scaleX(${pct})`;
+    raf = requestAnimationFrame(render);
+  }
+  render();
+
+  // Mouse/touch drag
+  let isDragging = false, startY = 0, startOffset = 0;
+  stage.addEventListener('mousedown', e => { isDragging = true; startY = e.clientY; startOffset = target; });
+  stage.addEventListener('touchstart', e => { isDragging = true; startY = e.touches[0].clientY; startOffset = target; });
+  window.addEventListener('mousemove', e => { if (isDragging) target = Math.max(0, Math.min(MAX, startOffset + (e.clientY - startY) * 1.2)); });
+  window.addEventListener('touchmove', e => { if (isDragging) target = Math.max(0, Math.min(MAX, startOffset + (e.touches[0].clientY - startY) * 1.2)); });
+  window.addEventListener('mouseup', () => isDragging = false);
+  window.addEventListener('touchend', () => isDragging = false);
+  stage.addEventListener('wheel', e => { e.preventDefault(); target = Math.max(0, Math.min(MAX, target + e.deltaY * 0.5)); }, { passive: false });
+})();
+
+// ── MICROINTERACTIONS ──
+let liked = false;
+function toggleLike() {
+  liked = !liked;
+  const btn = document.getElementById('likeBtn');
+  btn.textContent = liked ? '❤️' : '🤍';
+  btn.classList.toggle('liked', liked);
+}
+
+let cartCooldown = false;
+function addToCart() {
+  if (cartCooldown) return;
+  cartCooldown = true;
+  const btn = document.getElementById('cartBtn');
+  btn.classList.add('adding');
+  setTimeout(() => {
+    btn.classList.remove('adding');
+    cartCooldown = false;
+  }, 2200);
+}
+
+function toggleSwitch() {
+  const sw = document.getElementById('toggleSw');
+  const lb = document.getElementById('toggleLabel');
+  sw.classList.toggle('on');
+  const on = sw.classList.contains('on');
+  lb.textContent = on ? 'ON' : 'OFF';
+  lb.style.color = on ? 'var(--teal)' : 'var(--ink3)';
+}
+
+let currentRating = 0;
+function setRating(n) {
+  currentRating = n;
+  document.querySelectorAll('#starsRow .star').forEach((s, i) => {
+    s.classList.toggle('lit', i < n);
+    if (i === n - 1) { s.style.animation = 'none'; s.offsetHeight; s.style.animation = 'likeRateSnap .3s cubic-bezier(.34,1.56,.64,1)'; }
+  });
+}
+
+function createRipple(e) {
+  const btn = document.getElementById('rippleBtn');
+  const r = document.createElement('span');
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  Object.assign(r.style, {
+    width: size + 'px', height: size + 'px',
+    left: (e.clientX - rect.left - size / 2) + 'px',
+    top:  (e.clientY - rect.top  - size / 2) + 'px',
+    position: 'absolute', borderRadius: '50%',
+    background: 'rgba(255,255,255,.35)',
+    transform: 'scale(0)', animation: 'rippleAnim .55s ease-out forwards',
+    pointerEvents: 'none',
+  });
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+}
+
+function validateEmail(input) {
+  const hint = document.getElementById('valHint');
+  const icon = document.getElementById('inputIcon');
+  const v = input.value;
+  if (!v) { input.className = 'val-input'; hint.textContent = ''; hint.className = 'val-hint'; icon.textContent = '✉'; return; }
+  const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  if (ok) {
+    input.className = 'val-input valid';
+    hint.textContent = '✓ Email valid';
+    hint.className = 'val-hint ok';
+    icon.textContent = '✓';
+  } else {
+    input.className = 'val-input error';
+    hint.textContent = '✗ Format tidak valid';
+    hint.className = 'val-hint err';
+    icon.textContent = '✉';
+  }
+}
+
+// ── SKELETON ──
+function resetSkeletons() {
+  document.querySelectorAll('.skel-card').forEach(c => c.classList.remove('loaded'));
+}
+function loadAll() {
+  document.querySelectorAll('.skel-card').forEach((c, i) => {
+    setTimeout(() => {
+      c.style.transition = 'opacity .3s ease';
+      c.style.opacity = '0';
+      setTimeout(() => {
+        c.classList.add('loaded');
+        c.style.opacity = '1';
+      }, 300);
+    }, i * 300);
+  });
+}
+// Auto-load after 2s
+setTimeout(loadAll, 2000);
+
+// ── SCROLL PROGRESS ──
+function updateScrollProgress(el) {
+  const pct = el.scrollTop / (el.scrollHeight - el.clientHeight);
+  const bar = document.getElementById('scrollBar');
+  const label = document.getElementById('scrollPct');
+  bar.style.transform = `scaleX(${pct})`;
+  label.textContent = Math.round(pct * 100) + '%';
+}
+// Init bar style
+document.getElementById('scrollBar').style.cssText +=
+  ';transform-origin:left;transition:transform .1s linear;';
+</script>
+</body>
+</html>

@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flutter Animations — Interactive Simulator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+:root {
+  --bg:        #0e1117;
+  --bg2:       #141820;
+  --surface:   #1a1f2e;
+  --surface2:  #212736;
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(255,255,255,0.13);
+  --flutter:   #54c5f8;
+  --flutter2:  #01579b;
+  --dart:      #00b4ab;
+  --accent:    #7c4dff;
+  --pink:      #f06292;
+  --amber:     #ffd54f;
+  --green:     #69f0ae;
+  --text:      #e8eaf6;
+  --muted:     rgba(232,234,246,0.45);
+  --phone-bg:  #0d1117;
+  --phone-w:   320px;
+  --phone-h:   620px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ══════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════ */
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr 340px;
+  min-height: 100vh;
+}
+
+/* ══════════════════════════════════════
+   LEFT PANEL — SKILL NAVIGATOR
+══════════════════════════════════════ */
+.left-panel {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+}
+
+.panel-header {
+  padding: 1.5rem 1.25rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.flutter-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: .75rem;
+}
+.flutter-icon {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--flutter), var(--dart));
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.flutter-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--flutter);
+  letter-spacing: -.01em;
+}
+.panel-title {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--muted);
+  letter-spacing: .06em;
+}
+
+.skill-group { padding: .5rem 0; border-bottom: 1px solid var(--border); }
+.skill-group-label {
+  font-size: 9px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(232,234,246,0.25);
+  padding: .6rem 1.25rem .3rem;
+}
+.skill-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: .55rem 1.25rem;
+  background: none;
+  border: none;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: all .18s;
+}
+.skill-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.skill-btn.active { color: var(--flutter); background: rgba(84,197,248,0.07); border-left-color: var(--flutter); }
+.skill-icon { font-size: 14px; width: 20px; text-align: center; flex-shrink: 0; }
+.skill-tag {
+  margin-left: auto;
+  font-size: 9px;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(84,197,248,0.12);
+  color: var(--flutter);
+  flex-shrink: 0;
+}
+
+/* ══════════════════════════════════════
+   CENTER — PHONE SIMULATOR
+══════════════════════════════════════ */
+.center-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+  gap: 1.5rem;
+  overflow-y: auto;
+}
+
+.sim-title {
+  text-align: center;
+}
+.sim-title h2 {
+  font-size: 13px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--flutter);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.sim-title p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* PHONE DEVICE */
+.phone-wrap { position: relative; }
+.phone-device {
+  width: var(--phone-w);
+  height: var(--phone-h);
+  background: #1c1c1e;
+  border-radius: 44px;
+  border: 2px solid #2e2e30;
+  box-shadow:
+    0 0 0 1px #111,
+    0 30px 80px rgba(0,0,0,.7),
+    inset 0 0 0 1px rgba(255,255,255,.05);
+  position: relative;
+  overflow: hidden;
+}
+
+/* notch */
+.phone-device::before {
+  content: '';
+  position: absolute;
+  top: 12px; left: 50%;
+  transform: translateX(-50%);
+  width: 100px; height: 26px;
+  background: #111;
+  border-radius: 13px;
+  z-index: 100;
+}
+
+/* side buttons */
+.phone-device::after {
+  content: '';
+  position: absolute;
+  right: -4px; top: 100px;
+  width: 3px; height: 60px;
+  background: #2e2e30;
+  border-radius: 0 2px 2px 0;
+  box-shadow: 0 80px 0 #2e2e30;
+}
+
+.phone-screen {
+  position: absolute;
+  inset: 0;
+  border-radius: 42px;
+  overflow: hidden;
+  background: var(--phone-bg);
+}
+
+/* STATUS BAR */
+.status-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 48px;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 24px 8px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.status-time { font-weight: 600; color: var(--text); font-size: 12px; }
+.status-icons { display: flex; gap: 4px; align-items: center; font-size: 10px; color: var(--text); }
+
+/* SCREENS CONTAINER */
+.screens-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+/* ══════════════════════════════════════
+   FLUTTER SCREENS
+══════════════════════════════════════ */
+
+/* ── IMPLICIT ANIMATIONS ── */
+.screen-implicit {
+  background: linear-gradient(160deg, #0d1b2a 0%, #1a0533 100%);
+  padding: 52px 20px 20px;
+}
+.implicit-header {
+  margin-bottom: 20px;
+}
+.screen-label {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--flutter);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  opacity: .7;
+}
+.screen-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+.implicit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.impl-box {
+  height: 90px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: all .4s cubic-bezier(.34,1.56,.64,1);
+  border: 1px solid rgba(255,255,255,.08);
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,.8);
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+.impl-box::after {
+  content: 'tap';
+  position: absolute;
+  bottom: 6px; right: 8px;
+  font-size: 9px;
+  font-family: 'JetBrains Mono', monospace;
+  opacity: .3;
+}
+.impl-box .box-icon { font-size: 22px; }
+
+.impl-box.tapped {
+  transform: scale(1.06);
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+}
+.impl-box.b1 { background: linear-gradient(135deg, #6200ea, #aa00ff); }
+.impl-box.b2 { background: linear-gradient(135deg, #0091ea, #00b0ff); }
+.impl-box.b3 { background: linear-gradient(135deg, #00bfa5, #64ffda); color: #003333; }
+.impl-box.b4 { background: linear-gradient(135deg, #e65100, #ff6d00); }
+
+.impl-slider-section { margin-top: 8px; }
+.impl-slider-label {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+.impl-container {
+  background: rgba(255,255,255,.05);
+  border-radius: 12px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  border: 1px solid rgba(255,255,255,.06);
+  position: relative;
+  overflow: hidden;
+}
+.impl-dot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--flutter);
+  transition: all .6s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 0 12px rgba(84,197,248,.5);
+  cursor: pointer;
+  position: absolute;
+}
+
+/* ── EXPLICIT ANIMATIONS ── */
+.screen-explicit {
+  background: linear-gradient(160deg, #0a1628 0%, #001a12 100%);
+  padding: 52px 20px 20px;
+}
+.explicit-canvas {
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 16px;
+  height: 200px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+.exp-particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.exp-controller {
+  background: rgba(255,255,255,.04);
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.06);
+}
+.exp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.exp-row:last-child { margin-bottom: 0; }
+.exp-label {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--muted);
+  width: 80px;
+  flex-shrink: 0;
+}
+.exp-track {
+  flex: 1;
+  height: 4px;
+  background: rgba(255,255,255,.1);
+  border-radius: 2px;
+  position: relative;
+  overflow: visible;
+}
+.exp-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--dart);
+  transform-origin: left;
+  transition: width .05s;
+}
+.exp-val {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--flutter);
+  width: 36px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.exp-btn-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.exp-btn {
+  flex: 1;
+  padding: 8px 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  transition: all .2s;
+  font-weight: 500;
+}
+.exp-btn.play  { background: var(--dart); color: #001a12; }
+.exp-btn.pause { background: rgba(255,255,255,.1); color: var(--text); }
+.exp-btn.rev   { background: rgba(124,77,255,.3); color: var(--accent); }
+.exp-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+/* ── HERO TRANSITIONS ── */
+.screen-hero {
+  background: #f8f5f0;
+  padding: 52px 0 0;
+  display: flex;
+  flex-direction: column;
+}
+.hero-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 16px 16px;
+  scrollbar-width: none;
+}
+.hero-list::-webkit-scrollbar { display: none; }
+.hero-card {
+  background: #fff;
+  border-radius: 16px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  cursor: pointer;
+  transition: transform .2s cubic-bezier(.34,1.3,.64,1), box-shadow .2s;
+  display: flex;
+  gap: 0;
+}
+.hero-card:hover { transform: scale(1.02); box-shadow: 0 8px 24px rgba(0,0,0,.1); }
+.hero-thumb {
+  width: 80px; height: 80px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+}
+.hero-info { padding: 12px 12px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.hero-name { font-size: 13px; font-weight: 700; color: #1a1a2e; margin-bottom: 2px; }
+.hero-sub  { font-size: 11px; color: #888; font-family: 'JetBrains Mono', monospace; }
+.hero-tag  { font-size: 9px; font-weight: 600; padding: 2px 7px; border-radius: 4px; margin-top: 6px; display: inline-block; }
+
+.hero-detail {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(.95);
+  transition: opacity .35s ease, transform .35s cubic-bezier(.34,1.3,.64,1);
+}
+.hero-detail.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+.hd-header {
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 72px;
+  position: relative;
+}
+.hd-back {
+  position: absolute;
+  top: 58px; left: 16px;
+  width: 34px; height: 34px;
+  background: rgba(255,255,255,.2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  border: none;
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+.hd-back:hover { background: rgba(255,255,255,.35); }
+.hd-body { background: #f8f5f0; padding: 20px 16px; flex: 1; }
+.hd-name { font-size: 24px; font-weight: 800; color: #1a1a2e; margin-bottom: 4px; }
+.hd-category { font-size: 12px; color: #888; font-family: 'JetBrains Mono', monospace; margin-bottom: 16px; }
+.hd-desc { font-size: 12px; color: #555; line-height: 1.6; margin-bottom: 16px; }
+.hd-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.screen-hero .status-bar { color: #333; }
+.screen-hero .status-time { color: #333; }
+.screen-hero .status-icons { color: #333; }
+.hero-list-header { padding: 0 16px 12px; }
+.hero-list-title { font-size: 20px; font-weight: 800; color: #1a1a2e; }
+.hero-list-sub   { font-size: 11px; color: #888; font-family: 'JetBrains Mono', monospace; }
+
+/* ── PHYSICS ── */
+.screen-physics {
+  background: #0a0a12;
+  padding: 52px 20px 20px;
+  overflow: hidden;
+}
+.physics-canvas {
+  position: relative;
+  height: 280px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+.phys-ground {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--flutter), transparent);
+  opacity: .4;
+}
+.phys-ball {
+  position: absolute;
+  border-radius: 50%;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  user-select: none;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4);
+  will-change: transform;
+}
+.phys-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.phys-ctrl {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 10px;
+  padding: 10px;
+}
+.phys-ctrl-label {
+  font-size: 9px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.phys-ctrl-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--flutter);
+  font-family: 'JetBrains Mono', monospace;
+}
+.phys-btn-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.phys-btn {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all .15s;
+}
+.phys-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+/* ── STAGGER ── */
+.screen-stagger {
+  background: linear-gradient(160deg, #12001f 0%, #001230 100%);
+  padding: 52px 16px 16px;
+}
+.stagger-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sg-item {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: opacity .4s ease, transform .4s cubic-bezier(.34,1.3,.64,1);
+}
+.sg-item.in { opacity: 1; transform: translateX(0); }
+.sg-avatar {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.sg-text { flex: 1; }
+.sg-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.sg-sub  { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+.sg-chip {
+  font-size: 9px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+.sg-replay-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  background: rgba(84,197,248,.15);
+  border: 1px solid rgba(84,197,248,.3);
+  border-radius: 12px;
+  color: var(--flutter);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+.sg-replay-btn:hover { background: rgba(84,197,248,.25); transform: translateY(-1px); }
+
+/* ══════════════════════════════════════
+   SCREEN TRANSITIONS
+══════════════════════════════════════ */
+.screen { opacity: 0; transform: translateX(30px); pointer-events: none; transition: opacity .35s ease, transform .35s cubic-bezier(.34,1.3,.64,1); }
+.screen.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+.screen.exit   { opacity: 0; transform: translateX(-30px); }
+
+/* ══════════════════════════════════════
+   BOTTOM NAV (inside phone)
+══════════════════════════════════════ */
+.bottom-nav {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 58px;
+  background: rgba(20,20,30,.95);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255,255,255,.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 8px 6px;
+  z-index: 40;
+}
+.bn-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: all .2s;
+}
+.bn-icon { font-size: 18px; transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+.bn-label { font-size: 9px; font-family: 'JetBrains Mono', monospace; color: var(--muted); transition: color .2s; }
+.bn-item.active .bn-icon { transform: translateY(-2px) scale(1.15); }
+.bn-item.active .bn-label { color: var(--flutter); }
+
+/* ══════════════════════════════════════
+   RIGHT PANEL — CODE
+══════════════════════════════════════ */
+.right-panel {
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+}
+
+.code-panel-header {
+  padding: 1rem 1.25rem .75rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.code-panel-title {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--muted);
+  letter-spacing: .08em;
+}
+.code-file-badge {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(84,197,248,.12);
+  color: var(--flutter);
+}
+
+.code-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+pre.dart-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.8;
+  color: #a8b5c8;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Dart syntax */
+.dk  { color: #c792ea; }  /* keyword */
+.dc  { color: #82aaff; }  /* class/type */
+.ds  { color: #c3e88d; }  /* string */
+.dn  { color: #f78c6c; }  /* number */
+.dm  { color: #546e7a; font-style: italic; } /* comment */
+.df  { color: #82aaff; }  /* function */
+.dp  { color: #89ddff; }  /* property */
+.dv  { color: var(--flutter); } /* variable */
+
+/* info cards below code */
+.info-cards {
+  border-top: 1px solid var(--border);
+  padding: .75rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .6rem .75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.info-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.info-text { font-size: 11px; color: var(--muted); line-height: 1.5; font-family: 'JetBrains Mono', monospace; }
+.info-text strong { color: var(--flutter); font-weight: 500; }
+
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 200px 1fr; }
+  .right-panel { display: none; }
+}
+@media (max-width: 700px) {
+  .layout { grid-template-columns: 1fr; }
+  .left-panel { height: auto; position: static; flex-direction: row; flex-wrap: wrap; }
+  .panel-header { display: none; }
+  .skill-group { border: none; display: flex; flex-wrap: wrap; padding: .25rem; }
+  .skill-group-label { display: none; }
+  .skill-btn { width: auto; padding: .4rem .75rem; border: 1px solid var(--border); border-radius: 20px; margin: 3px; border-left: 1px solid var(--border); font-size: 11px; }
+  .skill-btn.active { border-color: var(--flutter); }
+  .skill-tag { display: none; }
+  :root { --phone-w: 300px; --phone-h: 580px; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ══ LEFT PANEL ══ -->
+  <aside class="left-panel">
+    <div class="panel-header">
+      <div class="flutter-logo">
+        <div class="flutter-icon">🐦</div>
+        <span class="flutter-name">Flutter</span>
+      </div>
+      <div class="panel-title">// animation simulator</div>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-group-label">Implicit</div>
+      <button class="skill-btn active" onclick="switchScreen('implicit', this)">
+        <span class="skill-icon">✨</span>AnimatedContainer
+        <span class="skill-tag">implicit</span>
+      </button>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-group-label">Explicit</div>
+      <button class="skill-btn" onclick="switchScreen('explicit', this)">
+        <span class="skill-icon">🎛️</span>AnimationController
+        <span class="skill-tag">explicit</span>
+      </button>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-group-label">Navigation</div>
+      <button class="skill-btn" onclick="switchScreen('hero', this)">
+        <span class="skill-icon">🦸</span>Hero Transition
+        <span class="skill-tag">hero</span>
+      </button>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-group-label">Physics</div>
+      <button class="skill-btn" onclick="switchScreen('physics', this)">
+        <span class="skill-icon">🏀</span>Physics Simulation
+        <span class="skill-tag">physics</span>
+      </button>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-group-label">Lists</div>
+      <button class="skill-btn" onclick="switchScreen('stagger', this)">
+        <span class="skill-icon">📋</span>Stagger List
+        <span class="skill-tag">stagger</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══ CENTER PANEL ══ -->
+  <div class="center-panel">
+    <div class="sim-title">
+      <h2 id="simTitle">AnimatedContainer</h2>
+      <p id="simSub">tap items to see implicit animation</p>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone-device">
+        <div class="phone-screen">
+          <!-- STATUS BAR -->
+          <div class="status-bar" id="statusBar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <span>●●●</span><span>WiFi</span><span>🔋</span>
+            </div>
+          </div>
+
+          <!-- SCREENS -->
+          <div class="screens-container">
+
+            <!-- IMPLICIT -->
+            <div class="screen screen-implicit active" id="screen-implicit">
+              <div class="implicit-header">
+                <div class="screen-label">// AnimatedContainer</div>
+                <div class="screen-title">Implicit Anim</div>
+              </div>
+              <div class="implicit-grid">
+                <div class="impl-box b1" onclick="tapBox(this, 'scale')">
+                  <span class="box-icon">📦</span>
+                  <span>scale</span>
+                </div>
+                <div class="impl-box b2" onclick="tapBox(this, 'color')">
+                  <span class="box-icon">🎨</span>
+                  <span>color</span>
+                </div>
+                <div class="impl-box b3" onclick="tapBox(this, 'rotate')">
+                  <span class="box-icon">🔄</span>
+                  <span>rotate</span>
+                </div>
+                <div class="impl-box b4" onclick="tapBox(this, 'size')">
+                  <span class="box-icon">📐</span>
+                  <span>size</span>
+                </div>
+              </div>
+              <div class="impl-slider-section">
+                <div class="impl-slider-label">
+                  <span>AnimatedPositioned</span>
+                  <span id="dotPos">center</span>
+                </div>
+                <div class="impl-container" id="implDotContainer" onclick="moveDot()">
+                  <div class="impl-dot" id="implDot"></div>
+                  <span style="font-size:9px;color:rgba(255,255,255,.2);font-family:'JetBrains Mono',monospace;position:absolute;bottom:6px">tap to move</span>
+                </div>
+                <div class="impl-slider-label">
+                  <span>AnimatedOpacity</span>
+                  <span id="opacityVal">1.0</span>
+                </div>
+                <div style="display:flex;gap:6px">
+                  <div style="flex:1;height:36px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .35s ease;font-size:18px" id="opacityBox" onclick="toggleOpacity()">🌟</div>
+                  <div style="flex:1;height:36px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer" onclick="toggleOpacity()">
+                    <span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted)">toggle</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- EXPLICIT -->
+            <div class="screen screen-explicit" id="screen-explicit">
+              <div class="implicit-header">
+                <div class="screen-label">// AnimationController</div>
+                <div class="screen-title">Explicit Anim</div>
+              </div>
+              <div class="explicit-canvas" id="expCanvas" onclick="addParticle(event)">
+                <div class="phys-ground"></div>
+                <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:10px;font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,.15)">tap to spawn particles</span>
+              </div>
+              <div class="exp-controller">
+                <div class="exp-row">
+                  <span class="exp-label">progress</span>
+                  <div class="exp-track"><div class="exp-fill" id="expProgressFill" style="width:0%"></div></div>
+                  <span class="exp-val" id="expProgressVal">0.00</span>
+                </div>
+                <div class="exp-row">
+                  <span class="exp-label">velocity</span>
+                  <div class="exp-track"><div class="exp-fill" id="expVelFill" style="width:50%;background:var(--flutter)"></div></div>
+                  <span class="exp-val" id="expVelVal">1.0×</span>
+                </div>
+                <div class="exp-row">
+                  <span class="exp-label">curve</span>
+                  <div class="exp-track"><div class="exp-fill" id="expCurveFill" style="width:60%;background:var(--pink)"></div></div>
+                  <span class="exp-val" id="expCurveVal">ease</span>
+                </div>
+                <div class="exp-btn-row">
+                  <button class="exp-btn play"  onclick="expPlay()">▶ play</button>
+                  <button class="exp-btn pause" onclick="expPause()">⏸ pause</button>
+                  <button class="exp-btn rev"   onclick="expReverse()">↩ rev</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- HERO -->
+            <div class="screen screen-hero" id="screen-hero">
+              <div class="status-bar" style="position:absolute;z-index:50">
+                <span class="status-time" style="color:#333">9:41</span>
+                <div class="status-icons" style="color:#333"><span>●●●</span><span>🔋</span></div>
+              </div>
+              <div class="hero-list">
+                <div class="hero-list-header">
+                  <div class="hero-list-title">Destinations</div>
+                  <div class="hero-list-sub">// Hero transition demo</div>
+                </div>
+
+                <div class="hero-card" onclick="openHero(0)">
+                  <div class="hero-thumb" style="background:linear-gradient(135deg,#667eea,#764ba2)">🏔️</div>
+                  <div class="hero-info">
+                    <div class="hero-name">Mountain Retreat</div>
+                    <div class="hero-sub">alpine · 3,200m</div>
+                    <span class="hero-tag" style="background:#e8f5e9;color:#2e7d32">Available</span>
+                  </div>
+                </div>
+
+                <div class="hero-card" onclick="openHero(1)">
+                  <div class="hero-thumb" style="background:linear-gradient(135deg,#f093fb,#f5576c)">🌺</div>
+                  <div class="hero-info">
+                    <div class="hero-name">Bali Escape</div>
+                    <div class="hero-sub">tropical · island</div>
+                    <span class="hero-tag" style="background:#fff3e0;color:#e65100">Hot Deal</span>
+                  </div>
+                </div>
+
+                <div class="hero-card" onclick="openHero(2)">
+                  <div class="hero-thumb" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">🏖️</div>
+                  <div class="hero-info">
+                    <div class="hero-name">Ocean Dunes</div>
+                    <div class="hero-sub">coastal · beach</div>
+                    <span class="hero-tag" style="background:#e3f2fd;color:#0277bd">New</span>
+                  </div>
+                </div>
+
+                <div class="hero-card" onclick="openHero(3)">
+                  <div class="hero-thumb" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">🌿</div>
+                  <div class="hero-info">
+                    <div class="hero-name">Forest Retreat</div>
+                    <div class="hero-sub">nature · 800m</div>
+                    <span class="hero-tag" style="background:#f3e5f5;color:#7b1fa2">Eco</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- DETAIL OVERLAY -->
+              <div class="hero-detail" id="heroDetail">
+                <div class="hd-header" id="hdHeader">
+                  <button class="hd-back" onclick="closeHero()">←</button>
+                </div>
+                <div class="hd-body">
+                  <div class="hd-name" id="hdName">Mountain</div>
+                  <div class="hd-category" id="hdCat">alpine</div>
+                  <div class="hd-desc">Experience the breathtaking views and crisp mountain air. Perfect for adventure seekers and nature lovers. Fully animated Hero transition from list to detail.</div>
+                  <button class="hd-btn" id="hdBtn">Book Now →</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PHYSICS -->
+            <div class="screen screen-physics" id="screen-physics">
+              <div class="implicit-header">
+                <div class="screen-label">// SpringSimulation</div>
+                <div class="screen-title">Physics Anim</div>
+              </div>
+              <div class="physics-canvas" id="physCanvas" onclick="launchBall(event)">
+                <div class="phys-ground"></div>
+                <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:10px;font-family:'JetBrains Mono',monospace;color:rgba(255,255,255,.15);text-align:center">tap to launch</span>
+              </div>
+              <div class="phys-controls">
+                <div class="phys-ctrl">
+                  <div class="phys-ctrl-label">gravity</div>
+                  <div class="phys-ctrl-val" id="gravVal">9.8</div>
+                </div>
+                <div class="phys-ctrl">
+                  <div class="phys-ctrl-label">damping</div>
+                  <div class="phys-ctrl-val" id="dampVal">0.75</div>
+                </div>
+                <div class="phys-ctrl">
+                  <div class="phys-ctrl-label">stiffness</div>
+                  <div class="phys-ctrl-val" id="stiffVal">180</div>
+                </div>
+                <div class="phys-ctrl">
+                  <div class="phys-ctrl-label">bounces</div>
+                  <div class="phys-ctrl-val" id="bounceCount">0</div>
+                </div>
+              </div>
+              <div class="phys-btn-row">
+                <button class="phys-btn" style="background:rgba(84,197,248,.2);color:var(--flutter)" onclick="addSpring()">+ Spring</button>
+                <button class="phys-btn" style="background:rgba(124,77,255,.2);color:var(--accent)" onclick="clearBalls()">✕ Clear</button>
+                <button class="phys-btn" style="background:rgba(105,240,174,.2);color:var(--green)" onclick="gravityToggle()">↕ Grav</button>
+              </div>
+            </div>
+
+            <!-- STAGGER -->
+            <div class="screen screen-stagger" id="screen-stagger">
+              <div class="implicit-header">
+                <div class="screen-label">// AnimationStagger</div>
+                <div class="screen-title">Stagger List</div>
+              </div>
+              <div class="stagger-items" id="staggerItems">
+                <div class="sg-item" data-delay="0">
+                  <div class="sg-avatar" style="background:rgba(124,77,255,.2)">🚀</div>
+                  <div class="sg-text">
+                    <div class="sg-name">Implicit Animations</div>
+                    <div class="sg-sub">AnimatedContainer · 300ms</div>
+                  </div>
+                  <span class="sg-chip" style="background:rgba(124,77,255,.2);color:var(--accent)">easy</span>
+                </div>
+                <div class="sg-item" data-delay="80">
+                  <div class="sg-avatar" style="background:rgba(84,197,248,.15)">🎛️</div>
+                  <div class="sg-text">
+                    <div class="sg-name">AnimationController</div>
+                    <div class="sg-sub">vsync · ticker · curve</div>
+                  </div>
+                  <span class="sg-chip" style="background:rgba(84,197,248,.15);color:var(--flutter)">explicit</span>
+                </div>
+                <div class="sg-item" data-delay="160">
+                  <div class="sg-avatar" style="background:rgba(240,98,146,.15)">🦸</div>
+                  <div class="sg-text">
+                    <div class="sg-name">Hero Transitions</div>
+                    <div class="sg-sub">shared element · route</div>
+                  </div>
+                  <span class="sg-chip" style="background:rgba(240,98,146,.15);color:var(--pink)">hero</span>
+                </div>
+                <div class="sg-item" data-delay="240">
+                  <div class="sg-avatar" style="background:rgba(255,213,79,.15)">🏀</div>
+                  <div class="sg-text">
+                    <div class="sg-name">SpringSimulation</div>
+                    <div class="sg-sub">stiffness · damping · mass</div>
+                  </div>
+                  <span class="sg-chip" style="background:rgba(255,213,79,.15);color:var(--amber)">physics</span>
+                </div>
+                <div class="sg-item" data-delay="320">
+                  <div class="sg-avatar" style="background:rgba(105,240,174,.15)">⚡</div>
+                  <div class="sg-text">
+                    <div class="sg-name">TweenAnimationBuilder</div>
+                    <div class="sg-sub">from · to · duration</div>
+                  </div>
+                  <span class="sg-chip" style="background:rgba(105,240,174,.15);color:var(--green)">tween</span>
+                </div>
+              </div>
+              <button class="sg-replay-btn" onclick="replayStagger()">↺ Replay Stagger</button>
+            </div>
+
+          </div><!-- /screens-container -->
+
+          <!-- BOTTOM NAV -->
+          <div class="bottom-nav">
+            <div class="bn-item active" id="bn-implicit" onclick="switchScreen('implicit',null,0)">
+              <span class="bn-icon">✨</span>
+              <span class="bn-label">implicit</span>
+            </div>
+            <div class="bn-item" id="bn-explicit" onclick="switchScreen('explicit',null,1)">
+              <span class="bn-icon">🎛️</span>
+              <span class="bn-label">explicit</span>
+            </div>
+            <div class="bn-item" id="bn-hero" onclick="switchScreen('hero',null,2)">
+              <span class="bn-icon">🦸</span>
+              <span class="bn-label">hero</span>
+            </div>
+            <div class="bn-item" id="bn-physics" onclick="switchScreen('physics',null,3)">
+              <span class="bn-icon">🏀</span>
+              <span class="bn-label">physics</span>
+            </div>
+            <div class="bn-item" id="bn-stagger" onclick="switchScreen('stagger',null,4)">
+              <span class="bn-icon">📋</span>
+              <span class="bn-label">stagger</span>
+            </div>
+          </div>
+
+        </div><!-- /phone-screen -->
+      </div><!-- /phone-device -->
+    </div><!-- /phone-wrap -->
+  </div><!-- /center-panel -->
+
+  <!-- ══ RIGHT PANEL — CODE ══ -->
+  <div class="right-panel">
+    <div class="code-panel-header">
+      <span class="code-panel-title">// dart source</span>
+      <span class="code-file-badge" id="codeFile">implicit_animation.dart</span>
+    </div>
+    <div class="code-scroll">
+      <pre class="dart-code" id="dartCode"></pre>
+    </div>
+    <div class="info-cards" id="infoCards"></div>
+  </div>
+
+</div><!-- /layout -->
+
+<script>
+// ══════════════════════════════════════
+//  CODE SNIPPETS
+// ══════════════════════════════════════
+const codes = {
+  implicit: {
+    file: 'animated_container.dart',
+    code: `<span class="dm">// AnimatedContainer — implicit animation
+// Flutter animasi properti otomatis saat berubah</span>
+
+<span class="dk">class</span> <span class="dc">ImplicitDemo</span> <span class="dk">extends</span> <span class="dc">StatefulWidget</span> {
+  <span class="dk">const</span> <span class="dc">ImplicitDemo</span>({<span class="dk">super</span>.key});
+  <span class="dp">@override</span>
+  <span class="dc">State</span>&lt;<span class="dc">ImplicitDemo</span>&gt; <span class="df">createState</span>() =&gt;
+    _<span class="dc">ImplicitDemoState</span>();
+}
+
+<span class="dk">class</span> _<span class="dc">ImplicitDemoState</span> <span class="dk">extends</span> <span class="dc">State</span>&lt;<span class="dc">ImplicitDemo</span>&gt; {
+  <span class="dk">double</span> _size = <span class="dn">80</span>;
+  <span class="dc">Color</span>  _color = <span class="dc">Colors</span>.purple;
+  <span class="dk">double</span> _radius = <span class="dn">12</span>;
+
+  <span class="dp">@override</span>
+  <span class="dc">Widget</span> <span class="df">build</span>(<span class="dc">BuildContext</span> context) {
+    <span class="dk">return</span> <span class="dc">GestureDetector</span>(
+      onTap: () =&gt; <span class="df">setState</span>(() {
+        _size   = _size == <span class="dn">80</span> ? <span class="dn">130</span> : <span class="dn">80</span>;
+        _color  = _color == <span class="dc">Colors</span>.purple
+                ? <span class="dc">Colors</span>.cyan : <span class="dc">Colors</span>.purple;
+        _radius = _radius == <span class="dn">12</span> ? <span class="dn">65</span> : <span class="dn">12</span>;
+      }),
+      child: <span class="dc">AnimatedContainer</span>(
+        <span class="dm">// Durasi & curve wajib ditentukan</span>
+        duration: <span class="dk">const</span> <span class="dc">Duration</span>(
+          milliseconds: <span class="dn">400</span>),
+        curve: <span class="dc">Curves</span>.easeInOutCubic,
+
+        <span class="dm">// Properti yang ter-animate otomatis</span>
+        width:  _size,
+        height: _size,
+        decoration: <span class="dc">BoxDecoration</span>(
+          color:        _color,
+          borderRadius: <span class="dc">BorderRadius</span>.<span class="df">circular</span>(_radius),
+        ),
+      ),
+    );
+  }
+}
+
+<span class="dm">// AnimatedOpacity — fade in/out</span>
+<span class="dc">AnimatedOpacity</span>(
+  opacity:  _visible ? <span class="dn">1.0</span> : <span class="dn">0.0</span>,
+  duration: <span class="dk">const</span> <span class="dc">Duration</span>(milliseconds: <span class="dn">350</span>),
+  child:    <span class="dk">const</span> <span class="dc">FlutterLogo</span>(size: <span class="dn">60</span>),
+)`,
+    tips: [
+      { icon: '✨', text: '<strong>AnimatedContainer</strong> otomatis interpolasi semua properti yang berubah.' },
+      { icon: '⚡', text: 'Selalu gunakan <strong>will-change: transform</strong> analog: cukup set properti, Flutter handle sisanya.' },
+    ]
+  },
+
+  explicit: {
+    file: 'animation_controller.dart',
+    code: `<span class="dm">// AnimationController — kontrol penuh
+// Butuh SingleTickerProviderStateMixin</span>
+
+<span class="dk">class</span> <span class="dc">ExplicitDemo</span> <span class="dk">extends</span> <span class="dc">StatefulWidget</span> {
+  <span class="dk">const</span> <span class="dc">ExplicitDemo</span>({<span class="dk">super</span>.key});
+  <span class="dp">@override</span>
+  <span class="dc">State</span>&lt;<span class="dc">ExplicitDemo</span>&gt; <span class="df">createState</span>() =&gt; _<span class="dc">ExplicitState</span>();
+}
+
+<span class="dk">class</span> _<span class="dc">ExplicitState</span> <span class="dk">extends</span> <span class="dc">State</span>&lt;<span class="dc">ExplicitDemo</span>&gt;
+    <span class="dk">with</span> <span class="dc">SingleTickerProviderStateMixin</span> {
+
+  <span class="dk">late</span> <span class="dc">AnimationController</span> _ctrl;
+  <span class="dk">late</span> <span class="dc">Animation</span>&lt;<span class="dk">double</span>&gt; _anim;
+
+  <span class="dp">@override</span>
+  <span class="dk">void</span> <span class="df">initState</span>() {
+    <span class="dk">super</span>.<span class="df">initState</span>();
+    _ctrl = <span class="dc">AnimationController</span>(
+      vsync:    <span class="dk">this</span>,
+      duration: <span class="dk">const</span> <span class="dc">Duration</span>(milliseconds: <span class="dn">800</span>),
+    );
+
+    <span class="dm">// CurvedAnimation untuk ease</span>
+    _anim = <span class="dc">CurvedAnimation</span>(
+      parent: _ctrl,
+      curve:  <span class="dc">Curves</span>.elasticOut,
+    );
+  }
+
+  <span class="dp">@override</span>
+  <span class="dk">void</span> <span class="df">dispose</span>() {
+    _ctrl.<span class="df">dispose</span>(); <span class="dm">// WAJIB dispose!</span>
+    <span class="dk">super</span>.<span class="df">dispose</span>();
+  }
+
+  <span class="dp">@override</span>
+  <span class="dc">Widget</span> <span class="df">build</span>(<span class="dc">BuildContext</span> context) {
+    <span class="dk">return</span> <span class="dc">AnimatedBuilder</span>(
+      animation: _anim,
+      builder:   (ctx, child) =&gt; <span class="dc">Transform</span>.<span class="df">scale</span>(
+        scale: _anim.value,
+        child: child,
+      ),
+      child: <span class="dk">const</span> <span class="dc">FlutterLogo</span>(size: <span class="dn">80</span>),
+    );
+  }
+}`,
+    tips: [
+      { icon: '🎛️', text: '<strong>AnimationController</strong>: nilai 0.0–1.0, kamu yang drive kapan play/pause/reverse.' },
+      { icon: '⚠️', text: 'Selalu <strong>dispose()</strong> controller di dispose() untuk hindari memory leak.' },
+    ]
+  },
+
+  hero: {
+    file: 'hero_transition.dart',
+    code: `<span class="dm">// Hero Transition — shared element
+// Widget yang sama di 2 route, Flutter auto-animate</span>
+
+<span class="dm">// ── LIST PAGE ──</span>
+<span class="dc">Hero</span>(
+  tag: <span class="ds">'destination-\${item.id}'</span>, <span class="dm">// tag unik!</span>
+  child: <span class="dc">ClipRRect</span>(
+    borderRadius: <span class="dc">BorderRadius</span>.<span class="df">circular</span>(<span class="dn">12</span>),
+    child: <span class="dc">Image</span>.<span class="df">network</span>(item.imageUrl,
+      width: <span class="dn">80</span>, height: <span class="dn">80</span>,
+      fit: <span class="dc">BoxFit</span>.cover),
+  ),
+)
+
+<span class="dm">// ── DETAIL PAGE ──</span>
+<span class="dc">Hero</span>(
+  tag: <span class="ds">'destination-\${item.id}'</span>, <span class="dm">// tag SAMA</span>
+  child: <span class="dc">Image</span>.<span class="df">network</span>(item.imageUrl,
+    width: <span class="dk">double</span>.infinity,
+    height: <span class="dn">250</span>,
+    fit: <span class="dc">BoxFit</span>.cover),
+)
+
+<span class="dm">// ── NAVIGASI ──</span>
+<span class="dc">Navigator</span>.<span class="df">push</span>(context,
+  <span class="dc">MaterialPageRoute</span>(
+    builder: (_) =&gt; <span class="dc">DetailPage</span>(item: item),
+  ),
+);
+
+<span class="dm">// Custom page route dengan transition</span>
+<span class="dc">Navigator</span>.<span class="df">push</span>(context,
+  <span class="dc">PageRouteBuilder</span>(
+    transitionDuration:
+      <span class="dk">const</span> <span class="dc">Duration</span>(milliseconds: <span class="dn">400</span>),
+    pageBuilder: (_, anim, __) =&gt;
+      <span class="dc">FadeTransition</span>(
+        opacity: anim,
+        child:   <span class="dc">DetailPage</span>(item: item),
+      ),
+  ),
+);`,
+    tips: [
+      { icon: '🦸', text: '<strong>Hero tag</strong> harus unik dan identik di kedua halaman.' },
+      { icon: '🎯', text: 'Gunakan <strong>PageRouteBuilder</strong> untuk custom transition di luar Hero.' },
+    ]
+  },
+
+  physics: {
+    file: 'spring_simulation.dart',
+    code: `<span class="dm">// SpringSimulation — physics-based animation
+// Mirip spring di dunia nyata: stiffness + damping</span>
+
+<span class="dk">class</span> _<span class="dc">PhysicsState</span> <span class="dk">extends</span> <span class="dc">State</span>&lt;<span class="dc">PhysicsDemo</span>&gt;
+    <span class="dk">with</span> <span class="dc">SingleTickerProviderStateMixin</span> {
+
+  <span class="dk">late</span> <span class="dc">AnimationController</span> _ctrl;
+  <span class="dk">double</span> _posY = <span class="dn">0</span>;
+
+  <span class="dk">void</span> <span class="df">_launch</span>() {
+    <span class="dm">// SpringSimulation parameters</span>
+    <span class="dk">final</span> spring = <span class="dc">SpringDescription</span>(
+      mass:      <span class="dn">1.0</span>,
+      stiffness: <span class="dn">180</span>,   <span class="dm">// lebih tinggi = lebih cepat</span>
+      damping:   <span class="dn">12</span>,    <span class="dm">// lebih tinggi = lebih redam</span>
+    );
+
+    <span class="dk">final</span> sim = <span class="dc">SpringSimulation</span>(
+      spring,
+      <span class="dn">0</span>,      <span class="dm">// start position</span>
+      <span class="dn">1</span>,      <span class="dm">// end position</span>
+      <span class="dn">2.5</span>,    <span class="dm">// initial velocity</span>
+    );
+
+    _ctrl.<span class="df">animateWith</span>(sim);
+  }
+
+  <span class="dp">@override</span>
+  <span class="dc">Widget</span> <span class="df">build</span>(<span class="dc">BuildContext</span> context) {
+    <span class="dk">return</span> <span class="dc">AnimatedBuilder</span>(
+      animation: _ctrl,
+      builder: (_, __) =&gt; <span class="dc">Transform</span>.<span class="df">translate</span>(
+        offset: <span class="dc">Offset</span>(<span class="dn">0</span>, _ctrl.value * <span class="dn">200</span>),
+        child:  <span class="dk">const</span> <span class="dc">BallWidget</span>(),
+      ),
+    );
+  }
+}
+
+<span class="dm">// GravitySimulation — free fall + bounce</span>
+<span class="dk">final</span> gravity = <span class="dc">GravitySimulation</span>(
+  <span class="dn">9.8</span>,   <span class="dm">// acceleration (gravity)</span>
+  <span class="dn">0</span>,     <span class="dm">// start pos</span>
+  <span class="dn">300</span>,   <span class="dm">// max extent</span>
+  <span class="dn">0</span>,     <span class="dm">// initial velocity</span>
+);`,
+    tips: [
+      { icon: '🏀', text: '<strong>stiffness</strong> tinggi = spring cepat. <strong>damping</strong> tinggi = cepat berhenti.' },
+      { icon: '🔬', text: '<strong>animateWith(simulation)</strong> memberi kontrol ke physics engine, bukan kamu.' },
+    ]
+  },
+
+  stagger: {
+    file: 'stagger_animation.dart',
+    code: `<span class="dm">// Stagger Animation — delay per item
+// Interval pada CurvedAnimation untuk timing</span>
+
+<span class="dk">class</span> <span class="dc">StaggerDemo</span> <span class="dk">extends</span> <span class="dc">StatefulWidget</span> { ... }
+
+<span class="dk">class</span> _<span class="dc">StaggerState</span> <span class="dk">extends</span> <span class="dc">State</span>&lt;<span class="dc">StaggerDemo</span>&gt;
+    <span class="dk">with</span> <span class="dc">SingleTickerProviderStateMixin</span> {
+
+  <span class="dk">late</span> <span class="dc">AnimationController</span> _ctrl;
+
+  <span class="dm">// 1 controller, banyak interval</span>
+  <span class="dk">late</span> <span class="dc">Animation</span>&lt;<span class="dc">Offset</span>&gt; _item1, _item2, _item3;
+
+  <span class="dp">@override</span>
+  <span class="dk">void</span> <span class="df">initState</span>() {
+    <span class="dk">super</span>.<span class="df">initState</span>();
+    _ctrl = <span class="dc">AnimationController</span>(
+      vsync:    <span class="dk">this</span>,
+      duration: <span class="dk">const</span> <span class="dc">Duration</span>(milliseconds: <span class="dn">1200</span>),
+    );
+
+    <span class="dm">// Setiap item punya window waktu sendiri</span>
+    _item1 = <span class="dc">Tween</span>&lt;<span class="dc">Offset</span>&gt;(
+      begin: <span class="dk">const</span> <span class="dc">Offset</span>(-<span class="dn">1</span>, <span class="dn">0</span>),
+      end:   <span class="dc">Offset</span>.zero,
+    ).<span class="df">animate</span>(<span class="dc">CurvedAnimation</span>(
+      parent: _ctrl,
+      curve:  <span class="dk">const</span> <span class="dc">Interval</span>(<span class="dn">0.0</span>, <span class="dn">0.4</span>,
+               curve: <span class="dc">Curves</span>.easeOutCubic),
+    ));
+
+    _item2 = <span class="dc">Tween</span>&lt;<span class="dc">Offset</span>&gt;(
+      begin: <span class="dk">const</span> <span class="dc">Offset</span>(-<span class="dn">1</span>, <span class="dn">0</span>),
+      end:   <span class="dc">Offset</span>.zero,
+    ).<span class="df">animate</span>(<span class="dc">CurvedAnimation</span>(
+      parent: _ctrl,
+      curve:  <span class="dk">const</span> <span class="dc">Interval</span>(<span class="dn">0.2</span>, <span class="dn">0.6</span>, <span class="dm">// delay!</span>
+               curve: <span class="dc">Curves</span>.easeOutCubic),
+    ));
+  }
+}`,
+    tips: [
+      { icon: '📋', text: '<strong>Interval(begin, end)</strong> adalah cara Flutter untuk stagger — satu controller, banyak timing.' },
+      { icon: '🎯', text: 'Gunakan <strong>AnimationListenableBuilder</strong> di Flutter 3.x untuk performa lebih baik.' },
+    ]
+  },
+};
+
+// ══════════════════════════════════════
+//  SCREEN SWITCHER
+// ══════════════════════════════════════
+const screenMeta = {
+  implicit: { title: 'AnimatedContainer', sub: 'tap items to see implicit animation', bnId: 'bn-implicit' },
+  explicit: { title: 'AnimationController', sub: 'play/pause/reverse controller', bnId: 'bn-explicit' },
+  hero:     { title: 'Hero Transition', sub: 'tap a card to open detail', bnId: 'bn-hero' },
+  physics:  { title: 'SpringSimulation', sub: 'tap canvas to launch physics', bnId: 'bn-physics' },
+  stagger:  { title: 'Stagger Animation', sub: 'items animate with delay offset', bnId: 'bn-stagger' },
+};
+
+let current = 'implicit';
+
+function switchScreen(name, btn, _) {
+  if (current === name) return;
+
+  // Exit current
+  document.getElementById('screen-' + current).classList.remove('active');
+  document.getElementById('screen-' + current).classList.add('exit');
+  setTimeout(() => document.getElementById('screen-' + current).classList.remove('exit'), 400);
+
+  // Enter new
+  current = name;
+  const el = document.getElementById('screen-' + name);
+  el.classList.add('active');
+
+  // Update sidebar
+  document.querySelectorAll('.skill-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    // find matching btn
+    document.querySelectorAll('.skill-btn').forEach(b => {
+      if (b.textContent.toLowerCase().includes(name === 'implicit' ? 'animated' : name === 'explicit' ? 'controller' : name === 'hero' ? 'hero' : name === 'physics' ? 'physics' : 'stagger')) b.classList.add('active');
+    });
+  }
+
+  // Update bottom nav
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('bn-' + name).classList.add('active');
+
+  // Update title
+  const meta = screenMeta[name];
+  document.getElementById('simTitle').textContent = meta.title;
+  document.getElementById('simSub').textContent = meta.sub;
+
+  // Update code
+  renderCode(name);
+
+  // Special inits
+  if (name === 'stagger') setTimeout(playStaggerItems, 300);
+  if (name === 'physics') initPhysics();
+}
+
+// ══════════════════════════════════════
+//  CODE RENDERER
+// ══════════════════════════════════════
+function renderCode(name) {
+  const c = codes[name];
+  document.getElementById('codeFile').textContent = c.file;
+  document.getElementById('dartCode').innerHTML = c.code;
+  document.getElementById('infoCards').innerHTML = c.tips.map(t =>
+    `<div class="info-card"><span class="info-icon">${t.icon}</span><span class="info-text">${t.text}</span></div>`
+  ).join('');
+}
+renderCode('implicit');
+
+// ══════════════════════════════════════
+//  IMPLICIT ANIMATIONS
+// ══════════════════════════════════════
+function tapBox(el, type) {
+  el.classList.add('tapped');
+  setTimeout(() => el.classList.remove('tapped'), 400);
+}
+
+let dotLeft = 50, dotTop = 50;
+function moveDot() {
+  const container = document.getElementById('implDotContainer');
+  const dot = document.getElementById('implDot');
+  const rect = container.getBoundingClientRect();
+  const positions = [
+    [20, 50], [80, 50], [50, 50], [20, 20], [80, 80], [50, 20], [50, 80]
+  ];
+  const [newL, newT] = positions[Math.floor(Math.random() * positions.length)];
+  dotLeft = newL; dotTop = newT;
+  const maxL = rect.width - 32, maxT = rect.height - 32;
+  dot.style.left = (newL / 100 * maxL) + 'px';
+  dot.style.top  = (newT / 100 * maxT) + 'px';
+  document.getElementById('dotPos').textContent = `${newL}%, ${newT}%`;
+}
+// init dot
+setTimeout(() => {
+  const d = document.getElementById('implDot');
+  d.style.left = '50%'; d.style.top = '50%';
+  d.style.transform = 'translate(-50%, -50%)';
+  d.style.transition = 'left .6s cubic-bezier(.34,1.56,.64,1), top .6s cubic-bezier(.34,1.56,.64,1)';
+}, 100);
+
+let opacityVisible = true;
+function toggleOpacity() {
+  opacityVisible = !opacityVisible;
+  const box = document.getElementById('opacityBox');
+  box.style.opacity = opacityVisible ? '1' : '0.08';
+  document.getElementById('opacityVal').textContent = opacityVisible ? '1.0' : '0.0';
+}
+
+// ══════════════════════════════════════
+//  EXPLICIT ANIMATIONS
+// ══════════════════════════════════════
+let expT = 0, expDir = 1, expRunning = false, expRaf;
+const curves = {
+  ease: t => t < .5 ? 2*t*t : -1+(4-2*t)*t,
+  elasticOut: t => { const p = 0.3; return Math.pow(2,-10*t)*Math.sin((t-p/4)*(2*Math.PI)/p)+1; },
+  bounceOut: t => {
+    if (t < 1/2.75) return 7.5625*t*t;
+    if (t < 2/2.75) return 7.5625*(t-=1.5/2.75)*t+.75;
+    if (t < 2.5/2.75) return 7.5625*(t-=2.25/2.75)*t+.9375;
+    return 7.5625*(t-=2.625/2.75)*t+.984375;
+  },
+};
+const curveNames = ['ease', 'elasticOut', 'bounceOut'];
+let curveIdx = 0;
+
+function expLoop() {
+  if (!expRunning) return;
+  expT = Math.max(0, Math.min(1, expT + expDir * 0.012));
+  if (expT >= 1) { expT = 1; if (expDir > 0) expRunning = false; }
+  if (expT <= 0) { expT = 0; if (expDir < 0) expRunning = false; }
+  updateExpUI();
+  expRaf = requestAnimationFrame(expLoop);
+}
+
+function updateExpUI() {
+  const cn = curveNames[curveIdx];
+  const cv = curves[cn](expT);
+  document.getElementById('expProgressFill').style.width = (expT * 100) + '%';
+  document.getElementById('expProgressVal').textContent = expT.toFixed(2);
+  document.getElementById('expVelFill').style.width = (Math.abs(expDir) * 50) + '%';
+  document.getElementById('expCurveFill').style.width = (cv * 100) + '%';
+  document.getElementById('expCurveVal').textContent = cn;
+  // animate particles
+  const canvas = document.getElementById('expCanvas');
+  canvas.querySelectorAll('.exp-particle').forEach((p, i) => {
+    const angle = (i / (canvas.children.length + 1)) * Math.PI * 2 + expT * Math.PI * 2;
+    const r = 50 + cv * 60;
+    const cx = 140, cy = 90;
+    p.style.left = (cx + Math.cos(angle) * r - 6) + 'px';
+    p.style.top  = (cy + Math.sin(angle) * r - 6) + 'px';
+    p.style.opacity = (0.4 + cv * 0.6).toFixed(2);
+    p.style.transform = `scale(${0.5 + cv * 0.8})`;
+  });
+}
+
+function expPlay()    { expRunning = true; expDir = 1; if (expT >= 1) expT = 0; requestAnimationFrame(expLoop); }
+function expPause()   { expRunning = false; cancelAnimationFrame(expRaf); }
+function expReverse() { expRunning = true; expDir = -1; if (expT <= 0) expT = 1; requestAnimationFrame(expLoop); }
+
+function addParticle(e) {
+  const canvas = document.getElementById('expCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const p = document.createElement('div');
+  p.className = 'exp-particle';
+  const colors = ['var(--flutter)','var(--dart)','var(--accent)','var(--pink)','var(--amber)'];
+  const size = 8 + Math.random() * 10;
+  Object.assign(p.style, {
+    width: size+'px', height: size+'px',
+    background: colors[Math.floor(Math.random()*colors.length)],
+    left: (e.clientX - rect.left - size/2) + 'px',
+    top:  (e.clientY - rect.top  - size/2) + 'px',
+    opacity: '.8',
+    transition: 'left .05s, top .05s, opacity .05s, transform .05s',
+  });
+  canvas.appendChild(p);
+  if (!expRunning) expPlay();
+}
+// seed particles
+setTimeout(() => {
+  for (let i = 0; i < 6; i++) {
+    const canvas = document.getElementById('expCanvas');
+    if (!canvas) return;
+    const p = document.createElement('div');
+    p.className = 'exp-particle';
+    const c = ['var(--flutter)','var(--dart)','var(--accent)','var(--pink)','var(--amber)','var(--green)'];
+    Object.assign(p.style, {
+      width: '12px', height: '12px',
+      background: c[i],
+      left: '134px', top: '84px',
+      borderRadius: '50%',
+    });
+    canvas.appendChild(p);
+  }
+  expPlay();
+}, 200);
+
+// cycle curve on curve row click
+document.addEventListener('click', e => {
+  if (e.target.closest('.exp-row:nth-child(3)')) {
+    curveIdx = (curveIdx + 1) % curveNames.length;
+  }
+});
+
+// ══════════════════════════════════════
+//  HERO TRANSITIONS
+// ══════════════════════════════════════
+const heroData = [
+  { emoji: '🏔️', name: 'Mountain Retreat', cat: 'alpine · 3,200m', bg: 'linear-gradient(135deg,#667eea,#764ba2)', btn: '#764ba2' },
+  { emoji: '🌺', name: 'Bali Escape',       cat: 'tropical · island', bg: 'linear-gradient(135deg,#f093fb,#f5576c)', btn: '#f5576c' },
+  { emoji: '🏖️', name: 'Ocean Dunes',       cat: 'coastal · beach',  bg: 'linear-gradient(135deg,#4facfe,#00f2fe)', btn: '#0091ea' },
+  { emoji: '🌿', name: 'Forest Retreat',    cat: 'nature · 800m',    bg: 'linear-gradient(135deg,#43e97b,#38f9d7)', btn: '#009688' },
+];
+
+function openHero(idx) {
+  const d = heroData[idx];
+  const detail = document.getElementById('heroDetail');
+  const header = document.getElementById('hdHeader');
+  header.style.background = d.bg;
+  header.querySelector('.hd-back').style.color = '#fff';
+  document.getElementById('hdHeader').innerHTML =
+    `<button class="hd-back" onclick="closeHero()">←</button><span style="font-size:72px">${d.emoji}</span>`;
+  document.getElementById('hdName').textContent = d.name;
+  document.getElementById('hdCat').textContent = d.cat;
+  document.getElementById('hdBtn').style.background = d.btn;
+  detail.classList.add('open');
+}
+function closeHero() {
+  document.getElementById('heroDetail').classList.remove('open');
+}
+
+// ══════════════════════════════════════
+//  PHYSICS SIMULATION
+// ══════════════════════════════════════
+let balls = [], physRaf, gravity = 0.35, damping = 0.72, bounceTotal = 0, gravDir = 1;
+
+function initPhysics() {
+  balls = [];
+  clearBalls();
+  spawnBall(100, 30, '🏀', '#f59e0b');
+  spawnBall(200, 10, '⚽', '#e5e7eb');
+  runPhysics();
+}
+
+function spawnBall(x, y, emoji, color) {
+  const canvas = document.getElementById('physCanvas');
+  if (!canvas) return;
+  const el = document.createElement('div');
+  el.className = 'phys-ball';
+  const size = 32 + Math.random() * 12;
+  Object.assign(el.style, {
+    width: size+'px', height: size+'px',
+    left: x+'px', top: y+'px',
+    background: color,
+    fontSize: (size * 0.7) + 'px',
+  });
+  el.textContent = emoji;
+  canvas.appendChild(el);
+  balls.push({ el, x, y, vx: (Math.random()-.5)*2, vy: 0, size });
+}
+
+function launchBall(e) {
+  const canvas = document.getElementById('physCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const emojis = ['🏀','⚽','🎾','🏐','🎱','💎','🌟'];
+  const colors = ['#f59e0b','#e5e7eb','#22c55e','#3b82f6','#1c1c1c','#818cf8','#fbbf24'];
+  const i = Math.floor(Math.random() * emojis.length);
+  spawnBall(e.clientX - rect.left - 16, e.clientY - rect.top - 16, emojis[i], colors[i]);
+}
+
+function runPhysics() {
+  cancelAnimationFrame(physRaf);
+  physRaf = requestAnimationFrame(function loop() {
+    const canvas = document.getElementById('physCanvas');
+    if (!canvas) return;
+    const H = canvas.clientHeight - 3;
+    let totalBounces = 0;
+    balls.forEach(b => {
+      b.vy += gravity * gravDir;
+      b.x  += b.vx;
+      b.y  += b.vy;
+      // ground bounce
+      if (b.y + b.size > H) {
+        b.y = H - b.size;
+        if (Math.abs(b.vy) > 0.8) { bounceTotal++; totalBounces++; }
+        b.vy = -Math.abs(b.vy) * damping;
+        b.vx *= 0.96;
+      }
+      // ceiling
+      if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy) * damping; }
+      // walls
+      if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx); }
+      if (b.x + b.size > canvas.clientWidth) { b.x = canvas.clientWidth - b.size; b.vx = -Math.abs(b.vx); }
+      b.el.style.left = b.x + 'px';
+      b.el.style.top  = b.y + 'px';
+    });
+    if (totalBounces) document.getElementById('bounceCount').textContent = bounceTotal;
+    physRaf = requestAnimationFrame(loop);
+  });
+}
+
+function addSpring() {
+  const canvas = document.getElementById('physCanvas');
+  if (!canvas) return;
+  const emojis = ['🌀','💫','🎯','✨'];
+  const colors = ['var(--accent)','var(--flutter)','var(--pink)','var(--dart)'];
+  const i = balls.length % 4;
+  spawnBall(canvas.clientWidth/2 + (Math.random()-.5)*100, 10, emojis[i], colors[i]);
+}
+
+function clearBalls() {
+  const canvas = document.getElementById('physCanvas');
+  if (!canvas) return;
+  balls.forEach(b => b.el.remove());
+  balls = [];
+  bounceTotal = 0;
+  document.getElementById('bounceCount').textContent = '0';
+}
+
+function gravityToggle() {
+  gravDir *= -1;
+  document.getElementById('gravVal').textContent = (9.8 * gravDir).toFixed(1);
+}
+
+// ══════════════════════════════════════
+//  STAGGER LIST
+// ══════════════════════════════════════
+function playStaggerItems() {
+  const items = document.querySelectorAll('.sg-item');
+  items.forEach(item => item.classList.remove('in'));
+  items.forEach((item, i) => {
+    const delay = parseInt(item.dataset.delay || 0);
+    setTimeout(() => item.classList.add('in'), delay + 50);
+  });
+}
+function replayStagger() { playStaggerItems(); }
+
+// ══════════════════════════════════════
+//  CLOCK
+// ══════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('statusBar').querySelector('.status-time').textContent = `${h}:${m}`;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// Auto-init physics when switching
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(playStaggerItems, 100);
+});
+</script>
+</body>
+</html>

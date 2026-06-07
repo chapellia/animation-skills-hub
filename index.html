@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animation Skills Hub</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Instrument+Sans:wght@400;500;600&display=swap');
+
+/* ═══════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════ */
+:root {
+  --bg:      #080810;
+  --bg2:     #0e0e1a;
+  --bg3:     #141424;
+  --surface: #1a1a2e;
+  --border:  rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.14);
+  --text:    #f0eeff;
+  --muted:   rgba(240,238,255,0.42);
+  --dim:     rgba(240,238,255,0.18);
+
+  --s1: #e05a30; /* Three.js    — orange */
+  --s2: #7c3aed; /* CSS         — violet */
+  --s3: #0ea5e9; /* Flutter     — sky */
+  --s4: #ec4899; /* Anim Design — pink */
+  --s5: #10b981; /* UI-Anim     — emerald */
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Instrument Sans', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ═══════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════ */
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--text);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform .1s, width .2s, height .2s, background .2s;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: all .12s ease;
+}
+body:hover .cursor { opacity: 1; }
+
+/* ═══════════════════════════════════════
+   ANIMATED BG GRID
+═══════════════════════════════════════ */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+  animation: gridPan 40s linear infinite;
+}
+@keyframes gridPan {
+  from { background-position: 0 0; }
+  to   { background-position: 48px 48px; }
+}
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+.top-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2.5rem;
+  height: 56px;
+  background: rgba(8,8,16,.82);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-brand {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: .12em;
+  color: var(--text);
+}
+.nav-brand span { color: var(--s1); }
+.nav-pills {
+  display: flex;
+  gap: 4px;
+}
+.nav-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  background: none;
+  cursor: pointer;
+  transition: all .2s;
+  letter-spacing: .05em;
+}
+.nav-pill:hover  { border-color: var(--border2); color: var(--text); }
+.nav-pill.active { color: var(--text); }
+.nav-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--dim);
+}
+
+/* ═══════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+.hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 2rem 4rem;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* orbital rings */
+.orbit-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  animation: orbitSpin linear infinite;
+}
+.orbit:nth-child(1) { width: 320px; height: 320px; animation-duration: 20s; border-color: rgba(224,90,48,.15); }
+.orbit:nth-child(2) { width: 500px; height: 500px; animation-duration: 35s; animation-direction: reverse; border-color: rgba(124,58,237,.12); }
+.orbit:nth-child(3) { width: 700px; height: 700px; animation-duration: 50s; border-color: rgba(14,165,233,.08); }
+.orbit:nth-child(4) { width: 900px; height: 900px; animation-duration: 70s; animation-direction: reverse; border-color: rgba(16,185,129,.06); }
+@keyframes orbitSpin { to { transform: rotate(360deg); } }
+
+/* orbit dots */
+.orbit::after {
+  content: '';
+  position: absolute;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  top: -4px; left: 50%;
+  transform: translateX(-50%);
+}
+.orbit:nth-child(1)::after { background: var(--s1); box-shadow: 0 0 8px var(--s1); }
+.orbit:nth-child(2)::after { background: var(--s2); box-shadow: 0 0 8px var(--s2); }
+.orbit:nth-child(3)::after { background: var(--s3); box-shadow: 0 0 8px var(--s3); }
+.orbit:nth-child(4)::after { background: var(--s5); box-shadow: 0 0 8px var(--s5); }
+
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--s1);
+  margin-bottom: 1.25rem;
+  animation: fadeUp .8s ease both;
+}
+
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(72px, 14vw, 160px);
+  letter-spacing: .04em;
+  line-height: .9;
+  color: var(--text);
+  animation: fadeUp .8s .1s ease both;
+  position: relative;
+}
+.hero-title .stroke {
+  -webkit-text-stroke: 1.5px rgba(255,255,255,.25);
+  color: transparent;
+}
+.hero-title .accent { color: var(--s1); }
+
+.hero-sub {
+  margin-top: 1.25rem;
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 480px;
+  line-height: 1.6;
+  animation: fadeUp .8s .2s ease both;
+}
+
+.hero-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 1.75rem;
+  animation: fadeUp .8s .3s ease both;
+}
+.hero-chip {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid;
+  letter-spacing: .06em;
+}
+
+.hero-cta {
+  margin-top: 2.5rem;
+  animation: fadeUp .8s .4s ease both;
+}
+.cta-btn {
+  padding: 13px 36px;
+  background: var(--s1);
+  border: none;
+  border-radius: 6px;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  letter-spacing: .04em;
+  transition: all .25s cubic-bezier(.34,1.3,.64,1);
+  position: relative;
+  overflow: hidden;
+}
+.cta-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,.15);
+  transform: translateX(-100%) skewX(-20deg);
+  transition: transform .4s ease;
+}
+.cta-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 12px 32px rgba(224,90,48,.35); }
+.cta-btn:hover::after { transform: translateX(100%) skewX(-20deg); }
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: fadeUp .8s .6s ease both;
+}
+.scroll-line {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, var(--s1), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse { 0%,100%{opacity:.3;transform:scaleY(.8)} 50%{opacity:1;transform:scaleY(1)} }
+.scroll-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════
+   SKILLS SECTION
+═══════════════════════════════════════ */
+.skills-section {
+  position: relative;
+  z-index: 1;
+  padding: 2rem 2rem 6rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.sec-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--dim);
+  text-align: center;
+  margin-bottom: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.sec-label::before, .sec-label::after {
+  content: '';
+  width: 60px;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── SKILL CARDS ── */
+.skill-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.skill-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color .3s;
+}
+.skill-card:hover { border-color: var(--border2); }
+
+.skill-card-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 2rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background .2s;
+}
+.skill-card-header:hover { background: rgba(255,255,255,.02); }
+
+.skill-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: .1em;
+  color: var(--dim);
+  width: 28px;
+}
+.skill-head-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.skill-icon-wrap {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.skill-head-text {}
+.skill-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.1;
+}
+.skill-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  margin-top: 2px;
+}
+.skill-head-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.skill-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.skill-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.skill-toggle {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  color: var(--muted);
+  transition: all .3s cubic-bezier(.34,1.3,.64,1);
+  flex-shrink: 0;
+}
+.skill-card.open .skill-toggle {
+  transform: rotate(45deg);
+  border-color: var(--s1);
+  color: var(--s1);
+}
+
+/* ── EXPANDABLE BODY ── */
+.skill-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .5s cubic-bezier(.77,0,.175,1);
+}
+.skill-card.open .skill-body { max-height: 2000px; }
+
+.skill-body-inner {
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 0;
+}
+
+/* DEMO AREA */
+.skill-demo {
+  padding: 2rem;
+  border-right: 1px solid var(--border);
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.demo-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.demo-canvas {
+  flex: 1;
+  background: var(--bg3);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  min-height: 200px;
+}
+
+/* FEATURES LIST */
+.skill-features {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.feat-item {
+  display: flex;
+  gap: 12px;
+  padding: .9rem 0;
+  border-bottom: 1px solid var(--border);
+  opacity: 0;
+  transform: translateX(16px);
+  transition: opacity .35s ease, transform .35s cubic-bezier(.34,1.3,.64,1);
+}
+.feat-item:last-child { border-bottom: none; }
+.skill-card.open .feat-item { opacity: 1; transform: translateX(0); }
+.skill-card.open .feat-item:nth-child(1) { transition-delay: .1s; }
+.skill-card.open .feat-item:nth-child(2) { transition-delay: .18s; }
+.skill-card.open .feat-item:nth-child(3) { transition-delay: .26s; }
+.skill-card.open .feat-item:nth-child(4) { transition-delay: .34s; }
+.feat-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.feat-text { flex: 1; }
+.feat-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.feat-desc { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; line-height: 1.5; }
+
+/* ═══════════════════════════════════════
+   DEMO ANIMATIONS — PER SKILL
+═══════════════════════════════════════ */
+
+/* ── THREE.JS ── */
+.threejs-demo {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #1a0a30 0%, #0a0a12 100%);
+}
+.cube-3d {
+  width: 70px; height: 70px;
+  perspective: 300px;
+  cursor: pointer;
+}
+.cube-inner {
+  width: 70px; height: 70px;
+  transform-style: preserve-3d;
+  animation: cubeRotate 5s linear infinite;
+  position: relative;
+}
+@keyframes cubeRotate {
+  0%   { transform: rotateX(20deg) rotateY(0deg); }
+  100% { transform: rotateX(20deg) rotateY(360deg); }
+}
+.cube-face {
+  position: absolute;
+  width: 70px; height: 70px;
+  border: 1.5px solid var(--s1);
+  opacity: .85;
+}
+.cube-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(224,90,48,.08);
+}
+.cf-front  { transform: translateZ(35px); }
+.cf-back   { transform: rotateY(180deg) translateZ(35px); }
+.cf-left   { transform: rotateY(-90deg) translateZ(35px); }
+.cf-right  { transform: rotateY(90deg)  translateZ(35px); }
+.cf-top    { transform: rotateX(90deg)  translateZ(35px); }
+.cf-bottom { transform: rotateX(-90deg) translateZ(35px); }
+.bone-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bone-line {
+  position: absolute;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,255,200,.4), transparent);
+  animation: bonePulse 2s ease-in-out infinite;
+}
+@keyframes bonePulse { 0%,100%{opacity:.2} 50%{opacity:.8} }
+
+/* ── CSS ANIM ── */
+.css-demo {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 1.5rem;
+  background: radial-gradient(ellipse at center, #160830 0%, #08050f 100%);
+}
+.css-spin {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--s2), #a855f7);
+  animation: cssSpin 3s linear infinite;
+}
+@keyframes cssSpin { to { transform: rotate(360deg); } }
+.css-orb {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--s2);
+  position: relative;
+  animation: cssOrb 2s linear infinite;
+}
+.css-orb::after {
+  content: '';
+  position: absolute;
+  top: -5px; left: 50%;
+  transform: translateX(-50%);
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #a855f7;
+  box-shadow: 0 0 10px #a855f7;
+}
+@keyframes cssOrb { to { transform: rotate(360deg); } }
+.css-morph {
+  width: 44px; height: 44px;
+  background: var(--s2);
+  animation: cssMorph 4s ease-in-out infinite;
+}
+@keyframes cssMorph {
+  0%,100% { border-radius: 0; transform: rotate(0deg); }
+  33%  { border-radius: 50%; transform: rotate(120deg); }
+  66%  { border-radius: 8px 0 8px 0; transform: rotate(240deg); }
+}
+
+/* ── FLUTTER ── */
+.flutter-demo {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(160deg, #0d1b2a, #001020);
+  padding: 1rem;
+}
+.fl-card {
+  width: 65px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  animation: flFloat 2.5s ease-in-out infinite alternate;
+}
+.fl-card:nth-child(2) { animation-delay: .4s; }
+.fl-card:nth-child(3) { animation-delay: .8s; }
+@keyframes flFloat { 0%{transform:translateY(0)} 100%{transform:translateY(-10px)} }
+.fl-thumb {
+  height: 42px;
+  border-radius: 8px;
+}
+.fl-line {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255,255,255,.15);
+}
+.fl-line.w70 { width: 70%; }
+.fl-line.w50 { width: 50%; }
+.flutter-badge {
+  position: absolute;
+  bottom: 10px; right: 10px;
+  font-size: 9px;
+  font-family: 'DM Mono', monospace;
+  color: var(--s3);
+  letter-spacing: .06em;
+  opacity: .6;
+}
+
+/* ── ANIMATION DESIGNER ── */
+.anim-demo {
+  width: 100%; height: 100%;
+  background: linear-gradient(160deg, #1a0a14, #0a0a1a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  gap: 1.5rem;
+}
+.anim-bars {
+  display: flex;
+  gap: 5px;
+  align-items: flex-end;
+  height: 70px;
+}
+.anim-bar {
+  width: 10px;
+  border-radius: 3px 3px 0 0;
+  animation: animBarUp 1.2s ease-in-out infinite alternate;
+}
+.anim-bar:nth-child(1) { height: 30px; animation-delay: 0s; background: var(--s4); }
+.anim-bar:nth-child(2) { height: 50px; animation-delay: .15s; background: var(--s4); opacity: .8; }
+.anim-bar:nth-child(3) { height: 70px; animation-delay: .30s; background: var(--s4); opacity: .6; }
+.anim-bar:nth-child(4) { height: 50px; animation-delay: .45s; background: var(--s4); opacity: .8; }
+.anim-bar:nth-child(5) { height: 30px; animation-delay: .60s; background: var(--s4); }
+@keyframes animBarUp {
+  from { transform: scaleY(.3); opacity: .2; }
+  to   { transform: scaleY(1);  opacity: 1; }
+}
+.anim-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.anim-pill {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  font-weight: 500;
+  animation: pillSlide .6s ease forwards;
+  opacity: 0;
+  transform: translateX(-12px);
+}
+.anim-pill:nth-child(1) { animation-delay: .2s; background: rgba(236,72,153,.15); color: var(--s4); }
+.anim-pill:nth-child(2) { animation-delay: .35s; background: rgba(236,72,153,.1); color: var(--s4); }
+.anim-pill:nth-child(3) { animation-delay: .5s; background: rgba(236,72,153,.08); color: var(--s4); }
+@keyframes pillSlide { to { opacity: 1; transform: translateX(0); } }
+
+/* ── UI-ANIMATION ── */
+.ui-demo {
+  width: 100%; height: 100%;
+  background: linear-gradient(160deg, #060f0a, #060a0f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  gap: 1.5rem;
+}
+.ui-timing {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 140px;
+}
+.ui-t-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ui-t-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  width: 55px;
+  flex-shrink: 0;
+}
+.ui-t-bar {
+  flex: 1;
+  height: 5px;
+  background: rgba(255,255,255,.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.ui-t-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--s5);
+  animation: uiBarFill 2.5s ease-in-out infinite alternate;
+}
+@keyframes uiBarFill {
+  from { width: 5%; opacity: .3; }
+  to   { width: 100%; opacity: 1; }
+}
+.ui-t-row:nth-child(2) .ui-t-fill { animation-delay: .3s; }
+.ui-t-row:nth-child(3) .ui-t-fill { animation-delay: .6s; }
+.ui-t-row:nth-child(4) .ui-t-fill { animation-delay: .9s; }
+.ui-t-row:nth-child(5) .ui-t-fill { background: rgba(255,60,60,.5); animation-delay: 1.2s; }
+.ui-dot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.ui-dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  animation: uiDotPulse 1.8s ease-in-out infinite alternate;
+}
+.ui-dot:nth-child(1) { background: var(--s5); animation-delay: 0s; }
+.ui-dot:nth-child(2) { background: var(--s5); opacity:.7; animation-delay: .2s; }
+.ui-dot:nth-child(3) { background: var(--s5); opacity:.5; animation-delay: .4s; }
+.ui-dot:nth-child(4) { background: var(--s5); opacity:.7; animation-delay: .2s; }
+.ui-dot:nth-child(5) { background: var(--s5); animation-delay: .4s; }
+.ui-dot:nth-child(6) { background: var(--s5); opacity:.5; animation-delay: 0s; }
+@keyframes uiDotPulse {
+  from { transform: scale(.6); opacity: .2; }
+  to   { transform: scale(1.1); opacity: 1; }
+}
+
+/* ═══════════════════════════════════════
+   STATS BAR
+═══════════════════════════════════════ */
+.stats-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+.stat-item {
+  flex: 1;
+  padding: 1.75rem 2rem;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 42px;
+  letter-spacing: .02em;
+  line-height: 1;
+  color: var(--text);
+}
+.stat-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+.footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 3rem 2rem;
+  border-top: 1px solid var(--border);
+}
+.footer-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(32px, 6vw, 56px);
+  letter-spacing: .08em;
+  color: var(--text);
+  opacity: .15;
+  margin-bottom: .5rem;
+}
+.footer-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: .08em;
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 900px) {
+  .skill-body-inner { grid-template-columns: 1fr; }
+  .skill-demo { border-right: none; border-bottom: 1px solid var(--border); }
+  .skill-tags { display: none; }
+  .stats-bar { flex-wrap: wrap; }
+  .stat-item { min-width: 50%; border-bottom: 1px solid var(--border); }
+}
+@media (max-width: 600px) {
+  .top-nav { padding: 0 1rem; }
+  .nav-pills { display: none; }
+  .skills-section { padding: 1rem 1rem 4rem; }
+  .skill-card-header { padding: 1rem 1.25rem; gap: .75rem; }
+  .skill-demo { padding: 1.25rem; }
+  .skill-features { padding: 1.25rem; }
+  .hero-title { font-size: clamp(52px, 18vw, 120px); }
+}
+</style>
+</head>
+<body>
+
+<!-- cursor -->
+<div class="cursor"     id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- bg -->
+<div class="bg-grid"></div>
+
+<!-- ═══ NAV ═══ -->
+<nav class="top-nav">
+  <div class="nav-brand">ANIM<span>.</span>SKILLS</div>
+  <div class="nav-pills">
+    <button class="nav-pill active" onclick="scrollToSection('hero')">Home</button>
+    <button class="nav-pill" onclick="scrollToSection('skills')">Skills</button>
+    <button class="nav-pill" onclick="scrollToSection('stats')">Stats</button>
+  </div>
+  <div class="nav-count" id="openCount">0 / 5 open</div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="hero">
+  <div class="orbit-wrap">
+    <div class="orbit"></div>
+    <div class="orbit"></div>
+    <div class="orbit"></div>
+    <div class="orbit"></div>
+  </div>
+
+  <p class="hero-eyebrow">// Animation Toolkit 2025</p>
+  <h1 class="hero-title">
+    <div class="stroke">ANIMATION</div>
+    <div><span class="accent">SKILLS</span> HUB</div>
+  </h1>
+  <p class="hero-sub">5 skill animasi lengkap dalam satu toolkit — dari 3D WebGL hingga motion design UX. Siap dipelajari & dipakai.</p>
+
+  <div class="hero-chips">
+    <span class="hero-chip" style="border-color:var(--s1);color:var(--s1)">Three.js 3D</span>
+    <span class="hero-chip" style="border-color:var(--s2);color:var(--s2)">CSS Animations</span>
+    <span class="hero-chip" style="border-color:var(--s3);color:var(--s3)">Flutter</span>
+    <span class="hero-chip" style="border-color:var(--s4);color:var(--s4)">Anim Designer</span>
+    <span class="hero-chip" style="border-color:var(--s5);color:var(--s5)">UI-Animation</span>
+  </div>
+
+  <div class="hero-cta">
+    <button class="cta-btn" onclick="scrollToSection('skills')">Explore Skills ↓</button>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">scroll</span>
+  </div>
+</section>
+
+<!-- ═══ STATS ═══ -->
+<div class="stats-bar" id="stats">
+  <div class="stat-item">
+    <div class="stat-num" data-target="5">0</div>
+    <div class="stat-label">Total Skills</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="30">0</div>
+    <div class="stat-label">Demo Animasi</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="24">0</div>
+    <div class="stat-label">Code Snippets</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="100">0</div>
+    <div class="stat-label">Pure Interactive</div>
+  </div>
+</div>
+
+<!-- ═══ SKILLS ═══ -->
+<section class="skills-section" id="skills">
+  <div class="sec-label">5 skill modules</div>
+
+  <div class="skill-cards">
+
+    <!-- ① THREE.JS -->
+    <div class="skill-card" id="card-1">
+      <div class="skill-card-header" onclick="toggleCard('card-1')">
+        <span class="skill-num">01</span>
+        <div class="skill-head-left">
+          <div class="skill-icon-wrap" style="background:rgba(224,90,48,.12)">🌐</div>
+          <div class="skill-head-text">
+            <div class="skill-title">Three.js 3D Animation</div>
+            <div class="skill-subtitle">skeletal · physics · GLTF · orbit</div>
+          </div>
+        </div>
+        <div class="skill-head-right">
+          <div class="skill-tags">
+            <span class="skill-tag" style="background:rgba(224,90,48,.12);color:var(--s1)">WebGL</span>
+            <span class="skill-tag" style="background:rgba(224,90,48,.08);color:var(--s1)">3D</span>
+            <span class="skill-tag" style="background:rgba(224,90,48,.06);color:var(--s1)">⭐ 96.9k</span>
+          </div>
+          <div class="skill-toggle">+</div>
+        </div>
+      </div>
+      <div class="skill-body">
+        <div class="skill-body-inner">
+          <div class="skill-demo">
+            <span class="demo-label">// live demo — interactive</span>
+            <div class="demo-canvas">
+              <div class="threejs-demo">
+                <div class="bone-lines">
+                  <div class="bone-line" style="width:60%;top:30%;left:20%;animation-delay:.2s"></div>
+                  <div class="bone-line" style="width:40%;top:50%;left:30%;animation-delay:.6s"></div>
+                  <div class="bone-line" style="width:50%;top:70%;left:25%;animation-delay:1s"></div>
+                </div>
+                <div class="cube-3d">
+                  <div class="cube-inner">
+                    <div class="cube-face cf-front"></div>
+                    <div class="cube-face cf-back"></div>
+                    <div class="cube-face cf-left"></div>
+                    <div class="cube-face cf-right"></div>
+                    <div class="cube-face cf-top"></div>
+                    <div class="cube-face cf-bottom"></div>
+                  </div>
+                </div>
+              </div>
+              <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:9px;font-family:'DM Mono',monospace;color:rgba(255,255,255,.2);white-space:nowrap">
+                6 presets · 12 bones · spring physics
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(224,90,48,.1);color:var(--s1)">AnimationMixer</span>
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(224,90,48,.1);color:var(--s1)">SkeletonHelper</span>
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(224,90,48,.1);color:var(--s1)">PhysicsEngine</span>
+            </div>
+          </div>
+          <div class="skill-features">
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(224,90,48,.12)">🦴</div>
+              <div class="feat-text">
+                <div class="feat-name">Skeletal Animation</div>
+                <div class="feat-desc">12 bones hierarchy · AnimationMixer · GLTF support</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(224,90,48,.1)">🎬</div>
+              <div class="feat-text">
+                <div class="feat-name">6 Animation Presets</div>
+                <div class="feat-desc">Idle · Walk · Run · Jump · Wave · Dance</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(224,90,48,.08)">🏀</div>
+              <div class="feat-text">
+                <div class="feat-name">Spring Physics</div>
+                <div class="feat-desc">damping · oscillation · velocity control</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(224,90,48,.06)">🖱️</div>
+              <div class="feat-text">
+                <div class="feat-name">Orbit Camera</div>
+                <div class="feat-desc">drag rotate · scroll zoom · lerp smoothing</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ② CSS ANIMATIONS -->
+    <div class="skill-card" id="card-2">
+      <div class="skill-card-header" onclick="toggleCard('card-2')">
+        <span class="skill-num">02</span>
+        <div class="skill-head-left">
+          <div class="skill-icon-wrap" style="background:rgba(124,58,237,.12)">⚡</div>
+          <div class="skill-head-text">
+            <div class="skill-title">CSS Animations (HyperFrames)</div>
+            <div class="skill-subtitle">@keyframes · glow · timing · loaders</div>
+          </div>
+        </div>
+        <div class="skill-head-right">
+          <div class="skill-tags">
+            <span class="skill-tag" style="background:rgba(124,58,237,.12);color:var(--s2)">Pure CSS</span>
+            <span class="skill-tag" style="background:rgba(124,58,237,.08);color:var(--s2)">Zero JS</span>
+            <span class="skill-tag" style="background:rgba(124,58,237,.06);color:var(--s2)">⭐ 23.8k</span>
+          </div>
+          <div class="skill-toggle">+</div>
+        </div>
+      </div>
+      <div class="skill-body">
+        <div class="skill-body-inner">
+          <div class="skill-demo">
+            <span class="demo-label">// 30+ animasi · pure CSS</span>
+            <div class="demo-canvas">
+              <div class="css-demo">
+                <div class="css-spin"></div>
+                <div class="css-orb"></div>
+                <div class="css-morph"></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(124,58,237,.1);color:var(--s2)">@keyframes</span>
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(124,58,237,.1);color:var(--s2)">will-change</span>
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(124,58,237,.1);color:var(--s2)">clip-path</span>
+            </div>
+          </div>
+          <div class="skill-features">
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(124,58,237,.12)">✨</div>
+              <div class="feat-text">
+                <div class="feat-name">Keyframes Essentials</div>
+                <div class="feat-desc">spin · bounce · morph · pulse · elastic · path</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(124,58,237,.1)">🌟</div>
+              <div class="feat-text">
+                <div class="feat-name">Glow & Visual Effects</div>
+                <div class="feat-desc">neon · glitch · aurora · shimmer · gradient border</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(124,58,237,.08)">⏱️</div>
+              <div class="feat-text">
+                <div class="feat-name">Timing Functions</div>
+                <div class="feat-desc">9 curves visual · spring · snappy · steps()</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(124,58,237,.06)">🔄</div>
+              <div class="feat-text">
+                <div class="feat-name">Loading States</div>
+                <div class="feat-desc">spinner · dual ring · dots · skeleton · orbit</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ③ FLUTTER -->
+    <div class="skill-card" id="card-3">
+      <div class="skill-card-header" onclick="toggleCard('card-3')">
+        <span class="skill-num">03</span>
+        <div class="skill-head-left">
+          <div class="skill-icon-wrap" style="background:rgba(14,165,233,.12)">🐦</div>
+          <div class="skill-head-text">
+            <div class="skill-title">Flutter Animations</div>
+            <div class="skill-subtitle">implicit · explicit · hero · physics · stagger</div>
+          </div>
+        </div>
+        <div class="skill-head-right">
+          <div class="skill-tags">
+            <span class="skill-tag" style="background:rgba(14,165,233,.12);color:var(--s3)">Dart</span>
+            <span class="skill-tag" style="background:rgba(14,165,233,.08);color:var(--s3)">Mobile</span>
+            <span class="skill-tag" style="background:rgba(14,165,233,.06);color:var(--s3)">⭐ 15.7k</span>
+          </div>
+          <div class="skill-toggle">+</div>
+        </div>
+      </div>
+      <div class="skill-body">
+        <div class="skill-body-inner">
+          <div class="skill-demo">
+            <span class="demo-label">// phone simulator · 5 screens</span>
+            <div class="demo-canvas">
+              <div class="flutter-demo">
+                <div class="fl-card">
+                  <div class="fl-thumb" style="background:linear-gradient(135deg,#667eea,#764ba2)"></div>
+                  <div class="fl-line"></div>
+                  <div class="fl-line w70"></div>
+                </div>
+                <div class="fl-card">
+                  <div class="fl-thumb" style="background:linear-gradient(135deg,var(--s3),#00c8ff)"></div>
+                  <div class="fl-line"></div>
+                  <div class="fl-line w50"></div>
+                </div>
+                <div class="fl-card">
+                  <div class="fl-thumb" style="background:linear-gradient(135deg,#43e97b,#38f9d7)"></div>
+                  <div class="fl-line"></div>
+                  <div class="fl-line w70"></div>
+                </div>
+              </div>
+              <span class="flutter-badge">Hero transition</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(14,165,233,.1);color:var(--s3)">AnimationController</span>
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(14,165,233,.1);color:var(--s3)">SpringSimulation</span>
+            </div>
+          </div>
+          <div class="skill-features">
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(14,165,233,.12)">✨</div>
+              <div class="feat-text">
+                <div class="feat-name">Implicit Animations</div>
+                <div class="feat-desc">AnimatedContainer · AnimatedOpacity · AnimatedPositioned</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(14,165,233,.1)">🎛️</div>
+              <div class="feat-text">
+                <div class="feat-name">Explicit Control</div>
+                <div class="feat-desc">AnimationController · CurvedAnimation · AnimatedBuilder</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(14,165,233,.08)">🦸</div>
+              <div class="feat-text">
+                <div class="feat-name">Hero Transitions</div>
+                <div class="feat-desc">shared element · PageRouteBuilder · tag matching</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(14,165,233,.06)">🏀</div>
+              <div class="feat-text">
+                <div class="feat-name">Physics Simulation</div>
+                <div class="feat-desc">SpringDescription · GravitySimulation · animateWith()</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ④ ANIMATION DESIGNER -->
+    <div class="skill-card" id="card-4">
+      <div class="skill-card-header" onclick="toggleCard('card-4')">
+        <span class="skill-num">04</span>
+        <div class="skill-head-left">
+          <div class="skill-icon-wrap" style="background:rgba(236,72,153,.12)">🎨</div>
+          <div class="skill-head-text">
+            <div class="skill-title">Animation Designer</div>
+            <div class="skill-subtitle">page transitions · stagger · parallax · micro</div>
+          </div>
+        </div>
+        <div class="skill-head-right">
+          <div class="skill-tags">
+            <span class="skill-tag" style="background:rgba(236,72,153,.12);color:var(--s4)">UI/UX</span>
+            <span class="skill-tag" style="background:rgba(236,72,153,.08);color:var(--s4)">Production</span>
+          </div>
+          <div class="skill-toggle">+</div>
+        </div>
+      </div>
+      <div class="skill-body">
+        <div class="skill-body-inner">
+          <div class="skill-demo">
+            <span class="demo-label">// 6 section · semua interaktif</span>
+            <div class="demo-canvas">
+              <div class="anim-demo">
+                <div class="anim-bars">
+                  <div class="anim-bar"></div>
+                  <div class="anim-bar"></div>
+                  <div class="anim-bar"></div>
+                  <div class="anim-bar"></div>
+                  <div class="anim-bar"></div>
+                </div>
+                <div class="anim-pills">
+                  <div class="anim-pill">fade</div>
+                  <div class="anim-pill">slide</div>
+                  <div class="anim-pill">scale</div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(236,72,153,.1);color:var(--s4)">page-transition</span>
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(236,72,153,.1);color:var(--s4)">parallax</span>
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(236,72,153,.1);color:var(--s4)">stagger</span>
+            </div>
+          </div>
+          <div class="skill-features">
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(236,72,153,.12)">📄</div>
+              <div class="feat-text">
+                <div class="feat-name">Page Transitions</div>
+                <div class="feat-desc">fade · slide · scale · clip-path wipe — 4 tipe live demo</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(236,72,153,.1)">📋</div>
+              <div class="feat-text">
+                <div class="feat-name">Staggered Lists</div>
+                <div class="feat-desc">IntersectionObserver · nth-child delay · replay</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(236,72,153,.08)">🏔️</div>
+              <div class="feat-text">
+                <div class="feat-name">Parallax Scroll</div>
+                <div class="feat-desc">multi-layer · RAF · 0.15× to 0.8× speed ratio</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(236,72,153,.06)">👆</div>
+              <div class="feat-text">
+                <div class="feat-name">Microinteractions</div>
+                <div class="feat-desc">like · cart · toggle · stars · ripple · validation</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑤ UI-ANIMATION -->
+    <div class="skill-card" id="card-5">
+      <div class="skill-card-header" onclick="toggleCard('card-5')">
+        <span class="skill-num">05</span>
+        <div class="skill-head-left">
+          <div class="skill-icon-wrap" style="background:rgba(16,185,129,.12)">🎯</div>
+          <div class="skill-head-text">
+            <div class="skill-title">UI-Animation</div>
+            <div class="skill-subtitle">timing · property priority · a11y · motion system</div>
+          </div>
+        </div>
+        <div class="skill-head-right">
+          <div class="skill-tags">
+            <span class="skill-tag" style="background:rgba(16,185,129,.12);color:var(--s5)">Motion Design</span>
+            <span class="skill-tag" style="background:rgba(16,185,129,.08);color:var(--s5)">⭐ 32.4k</span>
+          </div>
+          <div class="skill-toggle">+</div>
+        </div>
+      </div>
+      <div class="skill-body">
+        <div class="skill-body-inner">
+          <div class="skill-demo">
+            <span class="demo-label">// motion design guide · 5 section</span>
+            <div class="demo-canvas">
+              <div class="ui-demo">
+                <div class="ui-timing">
+                  <div class="ui-t-row">
+                    <span class="ui-t-label">micro</span>
+                    <div class="ui-t-bar"><div class="ui-t-fill" style="--w:16%"></div></div>
+                  </div>
+                  <div class="ui-t-row">
+                    <span class="ui-t-label">fast</span>
+                    <div class="ui-t-bar"><div class="ui-t-fill" style="--w:30%"></div></div>
+                  </div>
+                  <div class="ui-t-row">
+                    <span class="ui-t-label">base</span>
+                    <div class="ui-t-bar"><div class="ui-t-fill" style="--w:50%"></div></div>
+                  </div>
+                  <div class="ui-t-row">
+                    <span class="ui-t-label">slow</span>
+                    <div class="ui-t-bar"><div class="ui-t-fill" style="--w:70%"></div></div>
+                  </div>
+                  <div class="ui-t-row">
+                    <span class="ui-t-label">avoid</span>
+                    <div class="ui-t-bar"><div class="ui-t-fill" style="--w:100%"></div></div>
+                  </div>
+                </div>
+                <div class="ui-dot-grid">
+                  <div class="ui-dot"></div>
+                  <div class="ui-dot"></div>
+                  <div class="ui-dot"></div>
+                  <div class="ui-dot"></div>
+                  <div class="ui-dot"></div>
+                  <div class="ui-dot"></div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(16,185,129,.1);color:var(--s5)">will-change</span>
+              <span style="font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:4px;background:rgba(16,185,129,.1);color:var(--s5)">reduced-motion</span>
+            </div>
+          </div>
+          <div class="skill-features">
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(16,185,129,.12)">⏱️</div>
+              <div class="feat-text">
+                <div class="feat-name">Timing & Curves</div>
+                <div class="feat-desc">80ms → 500ms scale · 6 easing curves visual</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(16,185,129,.1)">🚀</div>
+              <div class="feat-text">
+                <div class="feat-name">Property Priority</div>
+                <div class="feat-desc">transform & opacity GPU ✓ · width/left CPU ✗</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(16,185,129,.08)">♿</div>
+              <div class="feat-text">
+                <div class="feat-name">Accessibility (A11Y)</div>
+                <div class="feat-desc">prefers-reduced-motion · focus-visible · purpose-first</div>
+              </div>
+            </div>
+            <div class="feat-item">
+              <div class="feat-icon" style="background:rgba(16,185,129,.06)">📐</div>
+              <div class="feat-text">
+                <div class="feat-name">Motion System</div>
+                <div class="feat-desc">design tokens · do/don't checklist · component patterns</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <div class="footer-title">ANIMATION SKILLS HUB</div>
+  <div class="footer-meta">5 skills · Three.js · CSS · Flutter · Anim Designer · UI-Animation</div>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+
+(function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+
+document.querySelectorAll('button, .skill-card-header, .cta-btn, .nav-pill').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width  = '20px';
+    cursor.style.height = '20px';
+    ring.style.width  = '52px';
+    ring.style.height = '52px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width  = '10px';
+    cursor.style.height = '10px';
+    ring.style.width  = '36px';
+    ring.style.height = '36px';
+  });
+});
+
+// ── SCROLL NAV ──
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── TOGGLE CARDS ──
+let openCards = new Set();
+
+function toggleCard(id) {
+  const card = document.getElementById(id);
+  const isOpen = card.classList.contains('open');
+  card.classList.toggle('open', !isOpen);
+
+  if (!isOpen) openCards.add(id);
+  else         openCards.delete(id);
+
+  updateOpenCount();
+  updateNavPill(id, !isOpen);
+}
+
+function updateOpenCount() {
+  document.getElementById('openCount').textContent =
+    `${openCards.size} / 5 open`;
+}
+
+function updateNavPill(id, open) {}
+
+// Nav active on scroll
+const sections = ['hero', 'stats', 'skills'];
+const navPills = document.querySelectorAll('.nav-pill');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 80;
+  let cur = 'hero';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && y >= el.offsetTop) cur = id;
+  });
+  navPills.forEach((p, i) => p.classList.toggle('active', sections[i] === cur));
+}, { passive: true });
+
+// ── COUNTER ANIMATION ──
+function animCounter(el, target, dur) {
+  let start = null;
+  const suffix = el.nextElementSibling &&
+    el.nextElementSibling.textContent.includes('%') ? '%' : '';
+  function step(ts) {
+    if (!start) start = ts;
+    const p = Math.min((ts - start) / dur, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.floor(ease * target) + suffix;
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+const statsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.stat-num').forEach((el, i) => {
+        const t = parseInt(el.dataset.target);
+        setTimeout(() => animCounter(el, t, 1600), i * 200);
+      });
+      statsObs.disconnect();
+    }
+  });
+}, { threshold: .4 });
+statsObs.observe(document.getElementById('stats'));
+
+// ── OPEN ALL on first skill scroll ──
+let autoOpened = false;
+const skillsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !autoOpened) {
+      autoOpened = true;
+      // stagger open first card
+      setTimeout(() => {
+        toggleCard('card-1');
+      }, 400);
+    }
+  });
+}, { threshold: .2 });
+skillsObs.observe(document.getElementById('skills'));
+</script>
+</body>
+</html>
