@@ -1,0 +1,101 @@
+name: Temporary MySQL 8.4.13 engine proof (no application source)
+on:
+  push:
+    branches:
+      - infra/mysql84-public-engine-proof-20261121
+    paths:
+      - .github/workflows/mysql84-ephemeral-proof.yml
+permissions:
+  contents: read
+jobs:
+  mysql84:
+    name: Generic isolated MySQL 8.4.13 proof
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Prove engine and clean up temporary resources
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          IMG='mysql:8.4.13'
+          NAME="mysql84-proof-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          OUT="$GITHUB_WORKSPACE/mysql84-proof"
+          SECRET="$RUNNER_TEMP/mysql84-$GITHUB_RUN_ID.secret"
+          mkdir -p "$OUT"; chmod 700 "$OUT"
+          REPORT="$OUT/engine-proof.txt"
+          printf 'SCOPE=GENERIC_EPHEMERAL_ENGINE_ONLY\nPRIVATE_SOURCE_CHECKOUT=NO\nAPPLICATION_MIGRATIONS=NOT_RUN\nAPPLICATION_FIXTURE_DDL=NOT_RUN\nPRODUCTION_ACCESS=NONE\nGITHUB_RUN_ID=%s\nGITHUB_RUN_ATTEMPT=%s\nGITHUB_SHA=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" > "$REPORT"
+          DATA_VOLUME=""
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            set +e
+            docker rm -f -v "$NAME" >/dev/null 2>&1
+            if docker container inspect "$NAME" >/dev/null 2>&1; then
+              echo 'CONTAINER_CLEANUP=HOLD' >> "$REPORT"
+              rc=86
+            else
+              echo 'CONTAINER_CLEANUP=PASS_EMPTY' >> "$REPORT"
+            fi
+            if [ -n "$DATA_VOLUME" ] && docker volume inspect "$DATA_VOLUME" >/dev/null 2>&1; then
+              echo 'ANONYMOUS_DATA_VOLUME_CLEANUP=HOLD' >> "$REPORT"
+              rc=87
+            else
+              echo 'ANONYMOUS_DATA_VOLUME_CLEANUP=PASS_EMPTY' >> "$REPORT"
+            fi
+            rm -f -- "$SECRET"
+            if [ -e "$SECRET" ]; then
+              echo 'EPHEMERAL_SECRET_CLEANUP=HOLD' >> "$REPORT"
+              rc=88
+            else
+              echo 'EPHEMERAL_SECRET_CLEANUP=PASS_EMPTY' >> "$REPORT"
+            fi
+            if [ "$rc" -eq 0 ]; then
+              echo 'ENGINE_PROOF=PASS_SCOPED' >> "$REPORT"
+            else
+              printf 'ENGINE_PROOF=HOLD\nEXIT_CODE=%s\n' "$rc" >> "$REPORT"
+            fi
+            ( cd "$OUT" && sha256sum engine-proof.txt > SHA256SUMS )
+            cat "$REPORT"
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          openssl rand -base64 48 > "$SECRET"; chmod 600 "$SECRET"
+          docker pull "$IMG" >/dev/null
+          ID="$(docker image inspect "$IMG" --format '{{.Id}}')"
+          DIGEST="$(docker image inspect "$IMG" --format '{{index .RepoDigests 0}}')"
+          [ -n "$ID" ] && [ -n "$DIGEST" ] || exit 71
+          printf 'IMAGE_TAG=%s\nIMAGE_ID=%s\nIMAGE_DIGEST=%s\n' "$IMG" "$ID" "$DIGEST" >> "$REPORT"
+          docker run --detach --name "$NAME" --network none \
+            --mount "type=bind,source=$SECRET,target=/run/secrets/mysql-root,readonly" \
+            --env MYSQL_ROOT_PASSWORD_FILE=/run/secrets/mysql-root \
+            "$IMG" --skip-networking --socket=/var/run/mysqld/mysqld.sock >/dev/null
+          DATA_VOLUME="$(docker inspect "$NAME" --format '{{range .Mounts}}{{if eq .Destination "/var/lib/mysql"}}{{.Name}}{{end}}{{end}}')"
+          NETWORK="$(docker inspect "$NAME" --format '{{.HostConfig.NetworkMode}}')"
+          PID="$(docker inspect "$NAME" --format '{{.State.Pid}}')"
+          [ "$NETWORK" = none ] && [ "$PID" -gt 0 ] || exit 72
+          printf 'NETWORK_MODE=%s\nRUNNER_HOST_PID=%s\n' "$NETWORK" "$PID" >> "$REPORT"
+          READY=0
+          for i in $(seq 1 50); do
+            if docker exec "$NAME" sh -c 'MYSQL_PWD="$(cat /run/secrets/mysql-root)" mysql -uroot --protocol=socket --socket=/var/run/mysqld/mysqld.sock --batch --skip-column-names -e "SELECT 1" >/dev/null 2>&1'; then
+              READY=1; break
+            fi
+            sleep 2
+          done
+          [ "$READY" -eq 1 ] || exit 73
+          ROW="$(docker exec "$NAME" sh -c 'MYSQL_PWD="$(cat /run/secrets/mysql-root)" exec mysql -uroot --protocol=socket --socket=/var/run/mysqld/mysqld.sock --batch --skip-column-names -e "SELECT @@version, @@version_comment, @@socket, @@datadir"')"
+          IFS=$'\t' read -r VERSION COMMENT SOCKET DATADIR <<< "$ROW"
+          [ "$VERSION" = '8.4.13' ] || exit 74
+          [[ "$COMMENT" == *MySQL* ]] || exit 75
+          [ "$SOCKET" = /var/run/mysqld/mysqld.sock ] || exit 76
+          [ "$DATADIR" = /var/lib/mysql/ ] || exit 77
+          printf 'VERSION=%s\nCOMMENT=%s\nSOCKET=%s\nDATADIR=%s\nNETWORK_ACCESS=DISABLED\n' "$VERSION" "$COMMENT" "$SOCKET" "$DATADIR" >> "$REPORT"
+          docker exec "$NAME" stat -c 'DATADIR_UID=%u DATADIR_GID=%g DATADIR_MODE=%a' /var/lib/mysql >> "$REPORT"
+      - name: Upload sanitized engine receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mysql84-ephemeral-engine-proof
+          path: mysql84-proof/
+          if-no-files-found: warn
+          retention-days: 7
